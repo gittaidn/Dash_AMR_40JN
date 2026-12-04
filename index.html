@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMR Dynamic Enterprise Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 25px; background-color: #f4f6f9; color: #333; margin: 0; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .text-center { text-align: center; }
+        .fw-bold { font-weight: bold; }
+        .text-primary { color: #1e3a8a; }
+        .text-danger { color: #dc3545; }
+        .row { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+        .col-input { flex: 5; min-width: 250px; }
+        .col-select { flex: 2; min-width: 150px; }
+        .col-btn { flex: 2; min-width: 150px; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        .form-select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; font-weight: bold; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; color: white; }
+        .btn-success { background-color: #198754; }
+        .btn-primary { background-color: #0d6efd; }
+        .btn-warning { background-color: #ffc107; color: #000; cursor: not-allowed; }
+        .alert-success { background-color: #d1e7dd; color: #0f5132; padding: 20px; border-radius: 8px; border-left: 5px solid #198754; display: none; margin-bottom: 20px; }
+        .alert-error { background-color: #f8d7da; color: #842029; padding: 15px; border-radius: 8px; border-left: 5px solid #dc3545; margin-bottom: 25px; display: none; font-weight: bold; }
+        .search-box { width: 100%; max-width: 350px; padding: 10px; margin-bottom: 15px; border: 1px solid #0d6efd; border-radius: 6px; float: right; font-size: 14px; font-weight: bold; background-color: #fff; }
+        .tabs-container { display: flex; border-bottom: 3px solid #dee2e6; margin-bottom: 25px; gap: 5px; }
+        .tab-button { padding: 12px 25px; border: none; background: #e9ecef; border-radius: 8px 8px 0 0; font-size: 15px; font-weight: bold; color: #495057; cursor: pointer; transition: 0.2s; }
+        .tab-button.active { background: #1e3a8a; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* Tabel punya area scroll sendiri (kiri-kanan & atas-bawah) supaya scrollbar horizontal
+           selalu terlihat di layar, bukan di dasar ribuan baris. Header tabel ikut menempel di atas. */
+        .table-responsive { width: 100%; overflow: auto; max-height: 78vh; clear: both; }
+        .table-responsive thead th { position: sticky; top: 0; z-index: 3; }
+        /* Menu 1: tabel dipadatkan, kolom ID & Nama dibekukan saat geser kiri-kanan */
+        #tabelAudit2 th, #tabelAudit2 td { padding: 6px 7px; font-size: 12px; white-space: nowrap; }
+        #tabelAudit2 th.sortable::after { font-size: 8px; }
+        #tabelAudit2 th:nth-child(1), #tabelAudit2 td:nth-child(1) { width: 118px; min-width: 118px; max-width: 118px; position: sticky; left: 0; z-index: 2; }
+        #tabelAudit2 th:nth-child(2), #tabelAudit2 td:nth-child(2) { min-width: 130px; max-width: 170px; white-space: normal; position: sticky; left: 118px; z-index: 2; box-shadow: inset -1px 0 0 #dee2e6, 3px 0 3px -2px rgba(0,0,0,0.15); }
+        #tabelAudit2 thead th:nth-child(-n+2) { z-index: 5; }
+        #tabelAudit2 tbody td:nth-child(-n+2) { background: #fff; }
+        #tabelAudit2 tbody tr:nth-child(even) td:nth-child(-n+2) { background: #f8f9fa; }
+        #tabelAudit2 td:last-child { white-space: normal; min-width: 140px; max-width: 220px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; font-size: 13px; }
+        th, td { padding: 10px; border: 1px solid #dee2e6; text-align: left; }
+        th { background-color: #1e3a8a; color: white; text-align: center; font-size: 13px; }
+        th.sortable { cursor: pointer; position: relative; user-select: none; }
+        th.sortable:hover { background-color: #2c529d; }
+        th.sortable::after { content: ' 🔼🔽'; font-size: 10px; opacity: 0.6; }
+        .sub-th { background-color: #2c529d; font-size: 12px; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        .badge { padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; }
+        .bg-secondary { background-color: #6c757d; color: white; }
+        .bg-daya { background-color: #6f42c1; color: white; }
+        .text-end { text-align: right; }
+        .text-center-cell { text-align: center; }
+        .small-text { font-size: 11px; color: #7f8c8d; display: block; margin-top: 2px; }
+        .text-plus { color: #28a745; font-weight: bold; }
+        .text-minus { color: #dc3545; font-weight: bold; }
+        .badge-daya { background: #e7f1ff; color: #0a58ca; border: 1px solid #9ec5fe; font-size: 10px; padding: 1px 4px; border-radius: 3px; white-space: nowrap; display: block; width: fit-content; margin: 2px 0 0 auto; }
+        .cell-nodata { background: #eceff1 !important; color: #90a4ae; font-style: italic; font-size: 11px; text-align: center; vertical-align: middle; }
+        .text-nodata { color: #90a4ae; font-style: italic; font-weight: normal; }
+        .text-neutral { color: #6c757d; font-weight: bold; }
+        .badge-plts { background: #fff3cd; color: #856404; border: 1px solid #ffe08a; font-size: 10px; padding: 1px 4px; border-radius: 3px; display: block; width: fit-content; margin: 2px 0 0 auto; }
+        canvas { background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; }
+        /* Login & nama tersamar */
+        #layarLogin { position: fixed; inset: 0; background: #f4f6f9; z-index: 10001; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        #kotakLogin { background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); padding: 28px; width: 100%; max-width: 380px; }
+        .nm { cursor: help; }
+        .nm::after { content: attr(data-m); }
+        .nm:hover::after, .nm.buka::after { content: attr(data-r); }
+        /* Detail bacaan harian (klik sel bulan di Menu 1) */
+        .sel-klik { cursor: pointer; }
+        .sel-klik:hover { outline: 2px solid #0d6efd; outline-offset: -2px; background: #eef4ff; }
+        #modalHarian { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9000; align-items: center; justify-content: center; padding: 15px; }
+        #modalHarian.open { display: flex; }
+        #modalHarianBox { background: #fff; border-radius: 12px; width: 100%; max-width: 980px; max-height: 92vh; overflow: auto; padding: 18px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        #modalHarianBox h3 { margin: 0 0 4px 0; font-size: 17px; color: #1e3a8a; }
+        .ringkas-harian { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+        .ringkas-harian div { background: #f1f3f9; border-radius: 8px; padding: 6px 12px; font-size: 12px; color: #495057; }
+        .ringkas-harian strong { display: block; font-size: 15px; color: #1e3a8a; }
+        .ringkas-harian .nol strong { color: #dc3545; }
+        #tabelHarian { margin-top: 8px; }
+        #tabelHarian th, #tabelHarian td { padding: 4px 8px; font-size: 12px; text-align: right; white-space: nowrap; }
+        #tabelHarian td:first-child, #tabelHarian th:first-child { text-align: left; }
+        #tabelHarian tr.baris-nol td { background: #fde8ea !important; color: #b02a37; font-weight: bold; }
+        #tabelHarianWrap { max-height: 34vh; overflow: auto; border: 1px solid #dee2e6; }
+        #tabelHarianWrap thead th { position: sticky; top: 0; }
+        .label-picker { font-size: 13px; font-weight: bold; color: #495057; display: block; margin-bottom: 4px; }
+        .sub-daya-info { font-size: 11px; color: #6f42c1; font-weight: bold; display: block; margin-top: 2px; }
+        #loadingOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000; font-weight: bold; font-size: 18px; color: #1e3a8a; }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay" style="display:none;">⏳ Sedang membuka data terenkripsi... Mohon tunggu sebentar...</div>
+
+    <div id="layarLogin">
+        <div id="kotakLogin">
+            <h2 style="margin:0 0 4px 0; color:#1e3a8a;">🔐 Portal Audit AMR</h2>
+            <p style="margin:0 0 16px 0; color:#6c757d; font-size:13px;">Data dienkripsi. Masuk dengan unit dan password Anda.</p>
+            <label class="label-picker">Unit</label>
+            <select id="loginUnit" class="form-select text-primary" style="margin-bottom:12px;">
+                <option value="23SMD">UP3 23SMD</option>
+                <option value="23BPN">UP3 23BPN</option>
+                <option value="23BRU">UP3 23BRU</option>
+                <option value="23BTG">UP3 23BTG</option>
+                <option value="23KTR">UP3 23KTR</option>
+                <option value="23IKN">UP3 23IKN</option>
+                <option value="UID">UID (semua unit)</option>
+            </select>
+            <label class="label-picker">Password</label>
+            <input type="password" id="loginPw" class="form-control" autocomplete="current-password" style="margin-bottom:14px;" onkeydown="if(event.key==='Enter')prosesLogin()">
+            <button id="btnLogin" onclick="prosesLogin()" class="btn btn-primary">Masuk</button>
+            <div id="loginPesan" style="margin-top:12px; font-size:13px; min-height:18px;"></div>
+        </div>
+    </div>
+
+    <div class="card text-center">
+        <h2 class="fw-bold text-primary" style="margin:0 0 5px 0;">📊 Portal Audit & Analisis Pelanggan AMR – Non AMR 3 Fasa</h2>
+        <p style="color:#6c757d; margin:0;">Platform Sistem Pengawasan Skala Enterprise - Versi 11.0 Stable Database</p>
+    </div>
+
+    <div id="notifErrorSistem" class="alert-error">⚠️ Peringatan: Rentang waktu terbalik atau durasi melebihi batas maksimal 12 bulan!</div>
+
+    <div class="card">
+        <h4 class="text-primary" style="margin:0 0 12px 0;">Langkah 1: Pilih File CSV Data Bulan Ini / Bulan Berjalan</h4>
+        <div class="row">
+            <div class="col-input">
+                <input type="file" id="fileJuni" class="form-control" accept=".csv" onchange="resetCacheFileBaru()">
+            </div>
+        </div>
+        <p style="margin:10px 0 0 0; font-size:13px; color:#6c757d;">
+            ℹ️ Upload file CSV <strong>hanya diperlukan untuk Menu 1 (Tren Energi)</strong>. 
+            Jika hanya ingin melihat <strong>Menu 2 (Analisis Jam Nyala)</strong>, langkah ini dapat dilewati — 
+            Menu 2 menggunakan database tersendiri yang sudah tersimpan.
+        </p>
+    </div>
+
+    <div class="tabs-container">
+        <button id="btnTab2" class="tab-button active" onclick="switchMenuTab('menuTab2')">📈 MENU 1: Analisis Dinamis Tren Rata-Rata Bulanan (Energi)</button>
+        <button id="btnTab3" class="tab-button" onclick="switchMenuTab('menuTab3')">📊 MENU 2: Analisis Jam Nyala (Non AMR 3 Fasa)</button>
+    </div>
+
+    <!-- MENU TAB 2 -->
+    <div id="menuTab2" class="tab-content active">
+        <div class="card" style="background:#f1f3f9;">
+            <div class="row">
+                <div style="flex:2; min-width:130px;">
+                    <label class="label-picker">🏢 UP3:</label>
+                    <select id="filterUp3_2" class="form-select text-primary" onchange="gantiUp3('2')"></select>
+                </div>
+                <div style="flex:2; min-width:130px;">
+                    <label class="label-picker">📍 ULP:</label>
+                    <select id="filterUlp_2" class="form-select text-primary" onchange="prosesSaringanDropdownMenu2Only()"></select>
+                </div>
+                <div style="flex:2; min-width:150px;">
+                    <label class="label-picker">⚡ Daya (VA):</label>
+                    <select id="filterDaya_2" class="form-select text-primary" onchange="prosesSaringanDropdownMenu2Only()">
+                        <option value="ALL">🌐 ALL (Semua Daya)</option>
+                        <option value="KECIL">Daya ≤ 41.500 VA</option>
+                        <option value="BESAR">Daya > 41.500 VA</option>
+                    </select>
+                </div>
+                <div style="flex:2; min-width:140px;">
+                    <label class="label-picker">📅 Bulan Awal:</label>
+                    <select id="rentangAwal" class="form-select text-primary" onchange="eksekusiValidasiRentangWaktu()"></select>
+                </div>
+                <div style="flex:2; min-width:140px;">
+                    <label class="label-picker">📅 Bulan Akhir:</label>
+                    <select id="rentangAkhir" class="form-select text-primary" onchange="eksekusiValidasiRentangWaktu()"></select>
+                </div>
+                <div style="flex:4; min-width:200px;">
+                    <label class="label-picker">🎯 Filter Deviasi ($N-1$):</label>
+                    <select id="filterDeviasi2" class="form-select text-danger" onchange="prosesSaringanDropdownMenu2Only()">
+                        <option value="SHOW_ALL">✨ TAMPILKAN SEMUA (Tanpa Filter)</option>
+                        <option value="TREN_POSITIF">📈 Semua tren positif (naik)</option>
+                        <option value="TREN_NEGATIF">📉 Semua tren negatif (turun)</option>
+                        <option value="SELAIN_NODATA">✅ Selain no data</option>
+                        <option value="PLUS_50">Lonjakan Average: ≥ 50%</option>
+                        <option value="PLUS_70">Lonjakan Average: ≥ 70%</option>
+                        <option value="PLUS_90">Lonjakan Average: ≥ 90%</option>
+                        <option value="MINUS_50">Penurunan Average: ≥ 50%</option>
+                        <option value="MINUS_70">Penurunan Average: ≥ 70%</option>
+                        <option value="MINUS_90">Penurunan Average: ≥ 90%</option>
+                    </select>
+                </div>
+                <div style="flex:1; min-width:130px; align-self: flex-end;">
+                    <label class="label-picker" style="cursor:pointer;"><input type="checkbox" id="sembunyiPlts2" onchange="prosesSaringanDropdownMenu2Only()"> ☀️ Sembunyikan PLTS</label>
+                </div>
+                <div class="col-btn" style="align-self: flex-end;">
+                    <button id="btnProses2" onclick="eksekusiModul2()" class="btn btn-primary">📈 Jalankan Analisis Menu 1</button>
+                </div>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:#6c757d;">
+                ℹ️ Database dashboard menyimpan maksimal <strong>24 bulan terakhir</strong> dengan tampilan rentang maksimal <strong>12 bulan</strong>. Untuk melihat data yang lebih lama, silakan hubungi admin atau buka arsip Google Sheets secara manual.
+            </div>
+        </div>
+
+        <div id="notifAman2" class="alert-success card">
+            <h3 style="margin:0 0 5px 0;">ℹ️ Informasi</h3>
+            <p style="margin:0;">Silakan masukkan file CSV di atas, lalu klik tombol biru untuk memproses.</p>
+        </div>
+
+        <div class="card" id="containerHasil2" style="display:none;">
+            <div class="header-table-container" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h4 class="text-primary" style="margin:0;">Matriks Tren Rata-Rata Energi & Daya</h4>
+                <div style="display: flex; gap: 15px; align-items: center; width: 60%; justify-content: flex-end;">
+                    <button onclick="exportTabelKeExcelMurni('tabelAudit2', 'Matriks_Tren_Energi')" class="btn btn-primary" style="width: auto; padding: 8px 15px; margin: 0; font-size: 13px;">🔵 Export Matriks Tren ke Excel</button>
+                    <input type="text" id="searchMenu2" class="search-box" style="margin:0; width: 50%;" onkeyup="cariTabelLokal('tabelAudit2', 'searchMenu2')" placeholder="🔍 Cari IDPel / Nama Pelanggan...">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="tabelAudit2">
+                    <thead id="headTabel2"></thead>
+                    <tbody id="bodyTabel2"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENU TAB 3: JAM NYALA -->
+    <div id="menuTab3" class="tab-content">
+        <div class="card" style="background:#f1f3f9;">
+            <div class="row">
+                <div style="flex:2; min-width:130px;">
+                    <label class="label-picker">🏢 UP3:</label>
+                    <select id="filterUp3_3" class="form-select text-primary" onchange="gantiUp3('3')"></select>
+                </div>
+                <div style="flex:2; min-width:130px;">
+                    <label class="label-picker">📍 ULP:</label>
+                    <select id="filterUlp_3" class="form-select text-primary" onchange="renderSaringanMenu3()"></select>
+                </div>
+                <div style="flex:2; min-width:150px;">
+                    <label class="label-picker">⚡ Daya:</label>
+                    <select id="filterDaya_3" class="form-select text-primary" onchange="renderSaringanMenu3()">
+                        <option value="ALL">🌐 ALL (Semua Daya)</option>
+                        <option value="D1">Daya ≤ 41.500 VA</option>
+                        <option value="D2">53.000 – 197.000 VA</option>
+                        <option value="D3">Daya > 197.000 VA</option>
+                    </select>
+                </div>
+                <div style="flex:2; min-width:140px;">
+                    <label class="label-picker">📅 Bulan Awal:</label>
+                    <select id="rentangAwalM3" class="form-select text-primary" onchange="validasiRentangM3()"></select>
+                </div>
+                <div style="flex:2; min-width:140px;">
+                    <label class="label-picker">📅 Bulan Akhir:</label>
+                    <select id="rentangAkhirM3" class="form-select text-primary" onchange="validasiRentangM3()"></select>
+                </div>
+                <div style="flex:3; min-width:180px;">
+                    <label class="label-picker">🔀 Deviasi Dinamis:</label>
+                    <select id="devDinamisM3" class="form-select text-danger" onchange="renderSaringanMenu3()">
+                        <option value="YOY">YoY (Bulan Sama Thn Lalu)</option>
+                        <option value="VS_AVG">vs Avg Tahun Sebelumnya</option>
+                        <option value="VS_MAX">vs Max Tahun Sebelumnya</option>
+                        <option value="VS_MIN">vs Min Tahun Sebelumnya</option>
+                    </select>
+                </div>
+                <div class="col-btn" style="align-self: flex-end;">
+                    <button id="btnProses3" onclick="eksekusiModul3()" class="btn" style="background-color:#6f42c1;">📊 Jalankan Analisis Menu 2</button>
+                </div>
+            </div>
+            <div style="margin-top:10px; font-size:12px; color:#6c757d;">
+                ℹ️ Menu 2 bersifat <strong>korektif</strong> — data diupdate bulanan setelah rekening terbit. Timeseries dibatasi <strong>maks 12 bulan</strong>, data terlama Januari 2024. Ringkasan tahunan mencakup <strong>5 tahun penuh terakhir</strong>.
+            </div>
+        </div>
+
+        <div id="notifErrorM3" class="alert-error" style="display:none;">⚠️ Rentang waktu terbalik atau melebihi 12 bulan!</div>
+        <div id="notifAmanM3" class="alert-success card"><h3 style="margin:0 0 5px 0;">ℹ️ Informasi</h3><p style="margin:0;">Klik tombol ungu untuk memproses data Jam Nyala.</p></div>
+
+        <div class="card" id="containerHasilM3" style="display:none;">
+            <div class="header-table-container" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h4 style="color:#6f42c1; margin:0;">Matriks Analisis Jam Nyala Pelanggan 3 Fasa</h4>
+                <div style="display:flex; gap:15px; align-items:center; width:60%; justify-content:flex-end;">
+                    <button onclick="exportTabelKeExcelMurni('tabelAuditM3', 'Analisis_JamNyala_M3')" class="btn" style="background-color:#6f42c1; width:auto; padding:8px 15px; font-size:13px;">🟣 Export ke Excel</button>
+                    <input type="text" id="searchMenu3" class="search-box" style="margin:0; width:50%; border-color:#6f42c1;" onkeyup="cariTabelLokal('tabelAuditM3', 'searchMenu3')" placeholder="🔍 Cari IDPel / Nama Pelanggan...">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="tabelAuditM3">
+                    <thead id="headTabelM3"></thead>
+                    <tbody id="bodyTabelM3"></tbody>
+                </table>
+            </div>
+            <p id="counterHasilM3" style="margin-top:10px; font-weight:bold; color:#6f42c1;"></p>
+        </div>
+    </div>
+
+    <div id="modalHarian" onclick="if(event.target===this)tutupDetailHarian()">
+        <div id="modalHarianBox">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div>
+                    <h3 id="judulHarian"></h3>
+                    <div id="subjudulHarian" style="font-size:12px; color:#6c757d;"></div>
+                </div>
+                <button onclick="tutupDetailHarian()" class="btn btn-primary" style="width:auto; padding:6px 14px; font-size:13px; background:#6c757d;">✖ Tutup</button>
+            </div>
+            <div id="isiHarian"></div>
+        </div>
+    </div>
+
+    <script>
+        let trendMaster = {};
+        let rowsJuniCache = null;
+        let arrayHasilMenu2 = [];
+        let urutanBulanDinamis = []; 
+        let listBulanTerpilihUser = [];
+        let arahSortState = true;
+        let bulanHarianTersedia = null; // dari data_historical.json ('harian'); null = format lama, semua dianggap ada
+        let daftarBulanDatabase = []; // Diisi otomatis dari isi data_historical.json
+        let uploadYMDetected = null;  // Bulan asli file CSV uploadan (dari kolom tanggal)
+
+        // Kolom CSV yang dijumlahkan menjadi nilai total (R+S+T).
+        // Harus SAMA dengan KOLOM_NILAI di hitung_arus.py.
+        // Sekarang memakai kolom kW: kw_r, kw_s, kw_t (huruf kecil semua).
+        const KOLOM_NILAI = ['kw_r', 'kw_s', 'kw_t'];
+
+        // ==========================================================
+        // KONFIGURASI WILAYAH: UP3 & ULP
+        // ==========================================================
+        const MAP_UP3_ULP = {
+            '23SMD': ['23100', '23102', '23112', '23120', '23141', '23156', '23157'],
+            '23BPN': ['23200', '23201', '23211', '23220', '23222', '23230'],
+            '23BRU': ['23300', '23350'],
+            '23BTG': ['23400', '23420'],
+            '23KTR': ['23510', '23520', '23530'],
+            '23IKN': ['23600']
+        };
+
+        function inisialisasiFilterUnit() {
+            ['2', '3'].forEach(menu => {
+                const selUp3 = document.getElementById('filterUp3_' + menu);
+                if (!selUp3) return;
+                selUp3.innerHTML = '<option value="ALL">🌐 ALL (Semua UP3)</option>';
+                Object.keys(MAP_UP3_ULP).forEach(up3 => {
+                    const opt = document.createElement('option');
+                    opt.value = up3; opt.innerText = up3;
+                    selUp3.appendChild(opt);
+                });
+                isiDropdownUlp(menu, 'ALL');
+            });
+        }
+
+        function isiDropdownUlp(menu, up3Terpilih) {
+            const selUlp = document.getElementById('filterUlp_' + menu);
+            selUlp.innerHTML = '<option value="ALL">🌐 ALL (Semua ULP)</option>';
+            let daftarUlp = [];
+            if (up3Terpilih === 'ALL') {
+                Object.values(MAP_UP3_ULP).forEach(arr => daftarUlp.push(...arr));
+            } else {
+                daftarUlp = MAP_UP3_ULP[up3Terpilih] || [];
+            }
+            daftarUlp.forEach(ulp => {
+                const opt = document.createElement('option');
+                opt.value = ulp; opt.innerText = ulp;
+                selUlp.appendChild(opt);
+            });
+        }
+
+        function gantiUp3(menu) {
+            const up3Terpilih = document.getElementById('filterUp3_' + menu).value;
+            isiDropdownUlp(menu, up3Terpilih); // Reset ULP ke ALL sesuai UP3 terpilih
+            if (menu === '3') renderSaringanMenu3();
+            else prosesSaringanDropdownMenu2Only();
+        }
+
+        function bersihkanKodeUnit(nilai) {
+            if (nilai === null || nilai === undefined) return '-';
+            return String(nilai).replace(/\.0$/, '').trim().toUpperCase();
+        }
+
+        function lolosFilterUnit(row, menu) {
+            const up3Sel = document.getElementById('filterUp3_' + menu).value;
+            const ulpSel = document.getElementById('filterUlp_' + menu).value;
+            if (up3Sel === 'ALL' && ulpSel === 'ALL') return true;
+            const rUp3 = bersihkanKodeUnit(row.up3);
+            const rUlp = bersihkanKodeUnit(row.ulp);
+            if (up3Sel !== 'ALL' && rUp3 !== up3Sel) return false;
+            if (ulpSel !== 'ALL' && rUlp !== ulpSel) return false;
+            return true;
+        }
+
+        // ==========================================================
+        // FILTER DAYA PELANGGAN (Sumber: File CSV Uploadan)
+        // ==========================================================
+        const BATAS_DAYA_VA = 41500;
+
+        function lolosFilterDaya(dayaVal, menu) {
+            const dayaSel = document.getElementById('filterDaya_' + menu).value;
+            if (dayaSel === 'ALL') return true;
+            const d = parseInt(dayaVal) || 0;
+            if (dayaSel === 'KECIL') return d <= BATAS_DAYA_VA;
+            if (dayaSel === 'BESAR') return d > BATAS_DAYA_VA;
+            return true;
+        }
+
+        inisialisasiFilterUnit();
+
+        // ==========================================================
+        // RESET CACHE SAAT USER MEMILIH FILE CSV BARU
+        // Tanpa ini, ganti file tanpa refresh masih memakai data lama
+        // ==========================================================
+        function resetCacheFileBaru() {
+            rowsJuniCache = null;
+            uploadYMDetected = null;
+            arrayHasilMenu2 = [];
+            document.getElementById('containerHasil2').style.display = 'none';
+            document.getElementById('notifAman2').style.display = 'none';
+        }
+
+        // ==========================================================
+        // LOGIN & DEKRIPSI (WebCrypto). Semua berjalan di browser; password tidak dikirim ke GitHub.
+        // Format file: lihat kripto_amr.py. Parameter ITERASI HARUS sama dengan di kripto_amr.py.
+        // ==========================================================
+        const GRUP_UP3 = ['23SMD', '23BPN', '23BRU', '23BTG', '23KTR', '23IKN'];
+        const GRUP_LAIN = 'LAIN';
+        const ITERASI = 200000;
+        const sesi = { unit: null, pw: null, kv: null, kunci: {} };
+        const encTeks = new TextEncoder();
+
+        function b64ke(b64) { const t = atob(b64); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+
+        async function pbkdf2Kunci(pw, salt, iter) {
+            const base = await crypto.subtle.importKey('raw', encTeks.encode(pw), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        }
+        async function kunciDariUid(pw, g, kv) {
+            const salt = new Uint8Array(await crypto.subtle.digest('SHA-256', encTeks.encode('kunci|' + g + '|' + kv)));
+            return pbkdf2Kunci(pw, salt, ITERASI);
+        }
+        async function kunciDariUp3(pw, h) {
+            const kb = await pbkdf2Kunci(pw, b64ke(h.wk.s), h.wk.i);
+            const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ke(h.wk.n) }, kb, b64ke(h.wk.c));
+            return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+        }
+        async function bukaPaket(h, kunci, g) {
+            const polos = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ke(h.n), additionalData: encTeks.encode(g) }, kunci, b64ke(h.c));
+            const aliran = new Blob([polos]).stream().pipeThrough(new DecompressionStream('deflate'));
+            return JSON.parse(await new Response(aliran).text());
+        }
+        async function kunciGrupSesi(g) {
+            if (!sesi.kunci[g]) {
+                if (sesi.unit !== 'UID') throw new Error('Tidak punya akses ke grup ' + g);
+                sesi.kunci[g] = await kunciDariUid(sesi.pw, g, sesi.kv);
+            }
+            return sesi.kunci[g];
+        }
+
+        async function prosesLogin() {
+            const unit = document.getElementById('loginUnit').value;
+            const pw = document.getElementById('loginPw').value;
+            const pesan = document.getElementById('loginPesan');
+            const btn = document.getElementById('btnLogin');
+            if (!pw) { pesan.style.color = '#dc3545'; pesan.textContent = 'Isi password terlebih dahulu.'; return; }
+            btn.disabled = true; pesan.style.color = '#495057'; pesan.textContent = '⏳ Membuka data...';
+            try {
+                const grups = unit === 'UID' ? GRUP_UP3.concat([GRUP_LAIN]) : [unit];
+                const gabung = { versi: 11, bulan: null, harian: null, trend_master: {} };
+                const kunci = {}; let kv = null;
+                for (const g of grups) {
+                    const r = await fetch('data_' + g + '.enc', { cache: 'no-cache' });
+                    if (!r.ok) { if (g === GRUP_LAIN) continue; throw new Error('File data_' + g + '.enc tidak ditemukan (HTTP ' + r.status + ')'); }
+                    const h = await r.json();
+                    kv = h.kv;
+                    const key = unit === 'UID' ? await kunciDariUid(pw, g, h.kv) : await kunciDariUp3(pw, h);
+                    const paket = await bukaPaket(h, key, g);
+                    kunci[g] = key;
+                    gabung.bulan = gabung.bulan || paket.bulan;
+                    gabung.harian = gabung.harian || paket.harian;
+                    for (const id in paket.trend_master) { const e = paket.trend_master[id]; e.g = g; gabung.trend_master[id] = e; }
+                }
+                sesi.unit = unit; sesi.pw = pw; sesi.kv = kv; sesi.kunci = kunci;
+                document.getElementById('loginPw').value = '';
+                document.getElementById('layarLogin').style.display = 'none';
+                inisialisasiDariData(gabung);
+            } catch (err) {
+                pesan.style.color = '#dc3545';
+                pesan.textContent = (err && err.name === 'OperationError') ? '❌ Password salah untuk unit ini.' : '❌ Gagal membuka data: ' + (err && err.message ? err.message : err);
+                btn.disabled = false;
+            }
+        }
+
+        // ==========================================================
+        // NAMA TERSAMAR: tampil "H** P** O**", nama asli muncul saat kursor diarahkan (di layar sentuh: ketuk).
+        // Nama asli hanya ada di data yang sudah dibuka dengan password; ekspor Excel memakai nama tersamar.
+        // ==========================================================
+        function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function maskNama(n) { return String(n).split(' ').map(t => t.length > 1 ? t[0] + '**' : t).join(' '); }
+        function htmlNama(n) { return '<span class="nm" data-m="' + escHtml(maskNama(n)) + '" data-r="' + escHtml(n) + '"></span>'; }
+        function teksSel(sel) { const n = sel && sel.querySelector('.nm'); return n ? n.dataset.r : (sel ? sel.textContent : ''); }
+        document.addEventListener('click', e => { const n = e.target.closest && e.target.closest('.nm'); if (n) n.classList.toggle('buka'); });
+
+        // ==========================================================
+        // CATATAN LAPANGAN (diambil dari Google Apps Script setelah login)
+        // Isi URL_APPS_SCRIPT dengan alamat web app hasil deploy (lihat PANDUAN_APPS_SCRIPT.md).
+        // Selama belum diisi, kolom catatan tampil kosong.
+        // ==========================================================
+        const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyKcymgyKNSbZqxkbeJtnYCgpcT5rVwZmTykN6rgrSz7TQ3aqyvy54V1-ChmRZpj3mL/exec';
+        let notesLive = null;
+
+        function muatCatatanApps() {
+            if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.indexOf('GANTI') === 0) return;
+            fetch(URL_APPS_SCRIPT, { method: 'POST', body: JSON.stringify({ p: sesi.pw }) })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res || !res.ok) throw new Error((res && res.pesan) || 'ditolak');
+                    notesLive = res.catatan || {};
+                    console.log('✅ Catatan Lapangan dimuat: ' + Object.keys(notesLive).length + ' catatan.');
+                    if (arrayHasilMenu2.length > 0 || arrayHasilM3.length > 0) segarkanCatatanHasil();
+                })
+                .catch(err => console.warn('⚠️ Catatan lapangan gagal dimuat:', err));
+        }
+
+        function ambilCatatan(idpel, fallbackJson) {
+            if (notesLive && notesLive[String(idpel)]) return notesLive[String(idpel)];
+            return fallbackJson || null;
+        }
+
+        function segarkanCatatanHasil() {
+            arrayHasilMenu2.forEach(row => { row.notes = ambilCatatan(row.idpel, row.notes); });
+            arrayHasilM3.forEach(row => { row.notes = ambilCatatan(row.idpel, row.notes); });
+            if (arrayHasilMenu2.length > 0) renderSaringanMenu2();
+            if (arrayHasilM3.length > 0) renderSaringanMenu3();
+        }
+
+        function inisialisasiDariData(data) {
+            // Adapter format v10/v11 (struktur kompak) -> struktur internal.
+            daftarBulanDatabase = data.bulan;
+            bulanHarianTersedia = data.harian || null;
+            trendMaster = {};
+            for (let id in data.trend_master) {
+                const e = data.trend_master[id];
+                const db = {};
+                data.bulan.forEach((ym, i) => {
+                    const avg = e.a[i];
+                    if (avg !== null && avg !== undefined) {
+                        db[ym] = { avg: avg, daya: (e.dx && e.dx[ym] !== undefined) ? e.dx[ym] : e.d, plts: !!(e.p && e.p.indexOf(ym) !== -1), dayaLalu: (e.dc && e.dc[ym] !== undefined) ? e.dc[ym] : null };
+                    }
+                });
+                trendMaster[id] = { nama: e.n, up3: e.u, ulp: e.l, notes: e.c || null, grp: e.g, data_bulanan: db };
+            }
+            // Login UP3: dropdown UP3 dikunci ke unit sendiri
+            if (sesi.unit !== 'UID') {
+                ['2', '3'].forEach(m => {
+                    const sel = document.getElementById('filterUp3_' + m);
+                    sel.value = sesi.unit; sel.disabled = true;
+                    isiDropdownUlp(m, sesi.unit);
+                });
+            }
+            document.querySelector('.card.text-center').insertAdjacentHTML('beforeend',
+                '<p style="margin:8px 0 0 0; font-size:12px; color:#6c757d;">🔐 Masuk sebagai <strong>' + (sesi.unit === 'UID' ? 'UID (semua unit)' : 'UP3 ' + sesi.unit) +
+                '</strong> · <a href="#" onclick="location.reload();return false;">Keluar</a></p>');
+            document.getElementById('loadingOverlay').style.display = 'none';
+            inisialisasiDropdownRentangWaktu();
+            // Default rentang = 12 bulan terakhir agar tetap valid walau database menyimpan sampai 24 bulan
+            const nB = urutanBulanDinamis.length;
+            document.getElementById('rentangAwal').value = urutanBulanDinamis[Math.max(0, nB - 12)];
+            document.getElementById('rentangAkhir').value = urutanBulanDinamis[nB - 1];
+            eksekusiValidasiRentangWaktu(true);
+            muatCatatanApps();
+        }
+
+        function switchMenuTab(tabId) {
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            if(tabId==='menuTab2') document.getElementById('btnTab2').classList.add('active');
+            if(tabId==='menuTab3') { document.getElementById('btnTab3').classList.add('active'); muatJamNyalaLazy(); }
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function inisialisasiDropdownRentangWaktu(uploadYM = null) {
+            let bulanSet = new Set(daftarBulanDatabase);
+            if (uploadYM) { bulanSet.add(uploadYM); }
+            urutanBulanDinamis = Array.from(bulanSet).sort();
+            const selectAwal = document.getElementById('rentangAwal');
+            const selectAkhir = document.getElementById('rentangAkhir');
+            const isiAwalLama = selectAwal.value; const isiAkhirLama = selectAkhir.value;
+            selectAwal.innerHTML = ''; selectAkhir.innerHTML = '';
+            urutanBulanDinamis.forEach(ym => {
+                let optA = document.createElement('option'); optA.value = ym; optA.innerText = konversiLabelBulan(ym);
+                selectAwal.appendChild(optA);
+                let optB = document.createElement('option'); optB.value = ym; optB.innerText = konversiLabelBulan(ym);
+                selectAkhir.appendChild(optB);
+            });
+            selectAwal.value = isiAwalLama || urutanBulanDinamis[0];
+            selectAkhir.value = isiAkhirLama || urutanBulanDinamis[urutanBulanDinamis.length - 1];
+        }
+
+        // Format tampilan angka energi: desimal mengikuti besar angka supaya rapi tapi nilai kecil tidak hilang.
+        //   >= 100 -> bulat | 1 - 99.9 -> 1 desimal | 0 < x < 1 -> 2 desimal | 0 -> "0"
+        function formatEnergi(v) {
+            if (v === null || v === undefined || isNaN(v)) return '-';
+            const a = Math.abs(v);
+            if (a === 0) return '0';
+            if (a >= 99.95) return String(Math.round(v));
+            if (a >= 0.995) return v.toFixed(1);
+            return v.toFixed(2);
+        }
+
+        function labelBulanPendek(ymStr) {
+            const m = ymStr.split('-');
+            const n = ["Des", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            return n[parseInt(m[1])] + " " + m[0];
+        }
+
+        function konversiLabelBulan(ymStr) {
+            const m = ymStr.split('-');
+            const namaBulan = ["Des", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            return namaBulan[parseInt(m[1])] + " " + m[0];
+        }
+
+        function eksekusiValidasiRentangWaktu(skipRender = false) {
+            const awal = document.getElementById('rentangAwal').value;
+            const akhir = document.getElementById('rentangAkhir').value;
+            const idxAwal = urutanBulanDinamis.indexOf(awal);
+            const idxAkhir = urutanBulanDinamis.indexOf(akhir);
+            if (idxAwal < 0 || idxAkhir < 0 || idxAwal > idxAkhir || (idxAkhir - idxAwal + 1) > 12) {
+                document.getElementById('notifErrorSistem').style.display = 'block';
+                document.getElementById('containerHasil2').style.display = 'none';
+                return false;
+            }
+            document.getElementById('notifErrorSistem').style.display = 'none';
+            listBulanTerpilihUser = urutanBulanDinamis.slice(idxAwal, idxAkhir + 1);
+            if (!skipRender && arrayHasilMenu2.length > 0) { renderSaringanMenu2(); }
+            return true;
+        }
+
+        function parseCSVBawaan(text) {
+            let lines = text.split(/\r?\n/); 
+            if (lines.length < 2) return [];
+            let headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+            let dataRows = [];
+            for (let i = 1; i < lines.length; i++) {
+                let line = lines[i].trim(); if (!line) continue;
+                let arr = [], inQuotes = false, currentStr = "";
+                for (let j = 0; j < line.length; j++) {
+                    let char = line.charAt(j);
+                    if (char === '"') { inQuotes = !inQuotes; }
+                    else if (char === ',' && !inQuotes) { arr.push(currentStr.trim().replace(/^"|"$/g, '')); currentStr = ""; }
+                    else { currentStr += char; }
+                }
+                arr.push(currentStr.trim().replace(/^"|"$/g, ''));
+                if (arr.length === headers.length) {
+                    let obj = {}; headers.forEach((h, index) => { obj[h] = arr[index]; });
+                    dataRows.push(obj);
+                }
+            }
+            return dataRows;
+        }
+
+        function muatFileCacheSaja(callback) {
+            const fileInput = document.getElementById('fileJuni');
+            if (!fileInput.files[0]) { alert("Silakan masukkan file CSV terlebih dahulu!"); return; }
+            if (rowsJuniCache) { callback(rowsJuniCache); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                rowsJuniCache = parseCSVBawaan(e.target.result);
+                // ==========================================================
+                // DETEKSI BULAN FILE CSV DARI KOLOM 'tanggal' (format YYYY-MM-..)
+                // Jika tidak terbaca: BERHENTI dengan peringatan jelas.
+                // Tidak ada lagi asumsi diam-diam ke bulan tertentu.
+                // ==========================================================
+                let detectedYM = null;
+                for (let k = 0; k < Math.min(rowsJuniCache.length, 50); k++) {
+                    const tgl = rowsJuniCache[k]['tanggal'];
+                    if (tgl && /^\d{4}-(0[1-9]|1[0-2])/.test(tgl.trim())) {
+                        detectedYM = tgl.trim().slice(0, 7);
+                        break;
+                    }
+                }
+                if (!detectedYM) {
+                    alert("❌ Kolom 'tanggal' pada file CSV tidak ditemukan atau formatnya tidak dikenali (wajib YYYY-MM-DD ...).\n\nPeriksa kembali file CSV Anda. Proses dibatalkan.");
+                    rowsJuniCache = null;
+                    uploadYMDetected = null;
+                    document.getElementById('fileJuni').value = '';
+                    callback(null);
+                    return;
+                }
+                uploadYMDetected = detectedYM;
+                inisialisasiDropdownRentangWaktu(detectedYM);
+                // Bulan Akhir otomatis melompat ke bulan file CSV,
+                // Bulan Awal dikoreksi agar rentang tetap valid (maks 12 bln)
+                const selAwal = document.getElementById('rentangAwal');
+                const selAkhir = document.getElementById('rentangAkhir');
+                selAkhir.value = detectedYM;
+                const idxAkhir = urutanBulanDinamis.indexOf(detectedYM);
+                const idxAwal = urutanBulanDinamis.indexOf(selAwal.value);
+                if (idxAwal < 0 || idxAwal > idxAkhir || (idxAkhir - idxAwal + 1) > 12) {
+                    selAwal.value = urutanBulanDinamis[Math.max(0, idxAkhir - 11)];
+                }
+                eksekusiValidasiRentangWaktu(true);
+                callback(rowsJuniCache);
+            };
+            reader.readAsText(fileInput.files[0]);
+        }
+
+        function eksekusiModul2() {
+            const btn = document.getElementById('btnProses2');
+            btn.disabled = true; btn.className = "btn btn-warning"; btn.innerHTML = "⏳ Menghitung Tren...";
+            setTimeout(function() {
+                muatFileCacheSaja(function(rows) {
+                    if (!rows) {
+                        btn.disabled = false; btn.className = "btn btn-primary"; btn.innerHTML = "📈 Jalankan Analisis Menu 1";
+                        return;
+                    }
+                    // Pastikan rentang bulan valid & terdaftar sebelum memproses
+                    if (!eksekusiValidasiRentangWaktu(true)) {
+                        btn.disabled = false; btn.className = "btn btn-primary"; btn.innerHTML = "📈 Jalankan Analisis Menu 1";
+                        return;
+                    }
+                    const sumG = {}, countG = {}, metaD = {}, metaUp3 = {}, metaUlp = {}, pltsG = {}, tglG = {}, metaNama = {};
+                    const idpelAktifBulanIni = new Set();
+                    rows.forEach(row => {
+                        let keys = Object.keys(row);
+                        const idRaw = row['idpel'] || row[keys.find(k => k.trim().toLowerCase() === 'idpel')]; 
+                        if (!idRaw) return;
+                        const idpel = String(idRaw).replace(/\.0$/, '').trim();
+                        if (!idpel) return;
+                        
+                        idpelAktifBulanIni.add(idpel);
+                        // Sel kosong / '-' = TIDAK ADA BACAAN (bukan nol). Baris tanpa satu pun bacaan tidak ikut rata-rata.
+                        const nilaiAda = KOLOM_NILAI.map(k => parseFloat(String(row[k] == null ? '' : row[k]).trim().replace(',', '.')))
+                                                    .filter(v => !isNaN(v)).map(v => Math.abs(v));
+                        if (nilaiAda.length > 0) {
+                            sumG[idpel] = (sumG[idpel] || 0) + nilaiAda.reduce((a, b) => a + b, 0);
+                            countG[idpel] = (countG[idpel] || 0) + 1;
+                        }
+                        if (row['nama_pelanggan']) metaNama[idpel] = row['nama_pelanggan'];
+                        if (String(row['location_type'] || '').trim().toLowerCase() === 'plts') pltsG[idpel] = true;
+                        // Daya diambil dari baris dengan TANGGAL TERBARU (bukan baris terakhir di file)
+                        const tglRow = String(row['tanggal'] || '');
+                        if (row['daya'] && (tglG[idpel] === undefined || tglRow >= tglG[idpel])) { metaD[idpel] = parseInt(row['daya']); tglG[idpel] = tglRow; }
+                        if (row['up3']) metaUp3[idpel] = bersihkanKodeUnit(row['up3']);
+                        if (row['ulp']) metaUlp[idpel] = bersihkanKodeUnit(row['ulp']);
+                    });
+
+                    // ==========================================================
+                    // PENTING: Data CSV ditempatkan di BULAN ASLINYA (hasil
+                    // deteksi kolom tanggal), BUKAN di slot Bulan Akhir pilihan.
+                    // Jadi memilih rentang historis (mis. Jan-Mei) menghasilkan
+                    // perbandingan murni antar database, CSV tidak ikut campur.
+                    // ==========================================================
+                    const uploadYM = uploadYMDetected;
+                    arrayHasilMenu2 = [];
+                    for (let idpel in trendMaster) {
+                        if (!idpelAktifBulanIni.has(idpel.toString())) continue;
+                        const entry = trendMaster[idpel];
+                        const historyLengkap = {};
+                        for (let ym in entry.data_bulanan) {
+                            historyLengkap[ym] = { avg: entry.data_bulanan[ym].avg, daya: entry.data_bulanan[ym].daya, plts: !!entry.data_bulanan[ym].plts, dayaLalu: entry.data_bulanan[ym].dayaLalu };
+                        }
+                        let dTerakhir = metaD[idpel] || (entry.data_bulanan[uploadYM] ? entry.data_bulanan[uploadYM].daya : Object.values(entry.data_bulanan)[0].daya);
+                        // Bandingkan daya CSV dengan daya bulan data terdekat sebelum bulan upload
+                        const bulanSblmUp = Object.keys(entry.data_bulanan).filter(y => y < uploadYM).sort().pop();
+                        const dayaLaluUp = (bulanSblmUp && entry.data_bulanan[bulanSblmUp].daya !== dTerakhir) ? entry.data_bulanan[bulanSblmUp].daya : null;
+                        if (countG[idpel] > 0) {
+                            historyLengkap[uploadYM] = { avg: sumG[idpel] / countG[idpel], daya: dTerakhir, plts: !!pltsG[idpel], dayaLalu: dayaLaluUp };
+                        } else {
+                            // Pelanggan ADA di CSV (punya base data) tetapi semua selnya kosong -> tampil 0, bukan no data
+                            historyLengkap[uploadYM] = { avg: 0, daya: dTerakhir, plts: !!pltsG[idpel], dayaLalu: dayaLaluUp };
+                        }
+                        
+                        arrayHasilMenu2.push({ 
+                            idpel: idpel, 
+                            nama: entry.nama, 
+                            up3: metaUp3[idpel] || entry.up3 || '-',
+                            ulp: metaUlp[idpel] || entry.ulp || '-',
+                            dayaCsv: dTerakhir, // Daya diambil dari file CSV uploadan (fallback histori jika kosong)
+                            semuaBulanData: historyLengkap, 
+                            notes: ambilCatatan(idpel, entry.notes) 
+                        });
+                    }
+                    // Pelanggan yang ada di CSV tetapi belum pernah ada di database tetap ditampilkan;
+                    // bulan-bulan sebelumnya otomatis tampil abu-abu "no data".
+                    idpelAktifBulanIni.forEach(idpel => {
+                        if (trendMaster[idpel]) return;
+                        // Login UP3: pelanggan di CSV yang bukan milik UP3 ini tidak ditampilkan
+                        if (sesi.unit !== 'UID' && (metaUp3[idpel] || '-') !== sesi.unit) return;
+                        const dBaru = metaD[idpel] || 0;
+                        const dataBaru = {};
+                        dataBaru[uploadYM] = { avg: countG[idpel] > 0 ? sumG[idpel] / countG[idpel] : 0, daya: dBaru, plts: !!pltsG[idpel], dayaLalu: null };
+                        arrayHasilMenu2.push({
+                            idpel: idpel, nama: metaNama[idpel] || '-',
+                            up3: metaUp3[idpel] || '-', ulp: metaUlp[idpel] || '-',
+                            dayaCsv: dBaru, semuaBulanData: dataBaru, notes: ambilCatatan(idpel, null)
+                        });
+                    });
+                    renderSaringanMenu2();
+                    btn.disabled = false; btn.className = "btn btn-primary"; btn.innerHTML = "📈 Jalankan Analisis Menu 1";
+                });
+            }, 30);
+        }
+
+        function renderSaringanMenu2() {
+            const headTr = document.getElementById('headTabel2');
+            let headerHtml = `<tr>
+                <th class="sortable" onclick="urutkanKolomTabelMurni('tabelAudit2', 0, true)">ID Pelanggan</th>
+                <th class="sortable" onclick="urutkanKolomTabelMurni('tabelAudit2', 1, false)">Nama Pelanggan</th>
+                <th>Grafik Tren</th>`;
+            let currentColIdx = 3;
+            listBulanTerpilihUser.forEach(ym => { 
+                headerHtml += `<th class="sortable" onclick="urutkanKolomTabelMurni('tabelAudit2', ${currentColIdx}, true)">${labelBulanPendek(ym)}</th>`; 
+                currentColIdx++;
+            });
+            headerHtml += `
+                <th class="sortable" onclick="urutkanKolomTabelMurni('tabelAudit2', ${currentColIdx}, true)">Deviasi ($N-1$)</th>
+                <th>Catatan Lapangan</th>
+            </tr>`;
+            headTr.innerHTML = headerHtml;
+
+            const filterOpt = document.getElementById('filterDeviasi2').value;
+            const sembunyiPlts = document.getElementById('sembunyiPlts2').checked;
+            const tbody = document.getElementById('bodyTabel2'); tbody.innerHTML = '';
+            const bulanAkhir = listBulanTerpilihUser[listBulanTerpilihUser.length - 1];
+            const idxAkhirGlobal = urutanBulanDinamis.indexOf(bulanAkhir);
+            const bulanSebelum = idxAkhirGlobal > 0 ? urutanBulanDinamis[idxAkhirGlobal - 1] : null;
+            let counter = 0;
+            
+            arrayHasilMenu2.forEach(row => {
+                // 'no data' = idpel tidak punya base data di bulan itu (tidak ada barisnya); beda dengan nol
+                const adaData = o => !!o && o.avg !== null && o.avg !== undefined;
+                const dA = row.semuaBulanData[bulanAkhir] || { avg: null, daya: 0 };
+                const dS = bulanSebelum ? (row.semuaBulanData[bulanSebelum] || { avg: null, daya: 0 }) : { avg: null, daya: 0 };
+                const bisaBanding = adaData(dA) && adaData(dS);
+                let devMoM = (bisaBanding && dS.avg > 0) ? (dA.avg - dS.avg) / dS.avg : 0;
+                // PLTS: bulan akhir atau bulan pembanding berstatus PLTS -> deviasi netral & dikecualikan dari filter anomali
+                const adaPlts = !!(dA.plts || dS.plts);
+                if (sembunyiPlts && adaPlts) return;
+                let lolos;
+                if (filterOpt === "SHOW_ALL") lolos = true;
+                else if (filterOpt === "SELAIN_NODATA") lolos = bisaBanding;                                  // bulan akhir & pembanding sama-sama punya data
+                else if (filterOpt === "TREN_POSITIF") lolos = bisaBanding && dS.avg > 0 && devMoM > 0;      // naik dibanding bulan sebelumnya
+                else if (filterOpt === "TREN_NEGATIF") lolos = bisaBanding && dS.avg > 0 && devMoM < 0;      // turun dibanding bulan sebelumnya
+                else lolos = (filterOpt.startsWith("PLUS") && devMoM >= parseFloat(filterOpt.split('_')[1])/100) || (filterOpt.startsWith("MINUS") && devMoM <= -parseFloat(filterOpt.split('_')[1])/100);
+                // Pelanggan PLTS dikecualikan dari penilaian naik/turun; tetap tampil di "Tampilkan semua" dan "Selain no data"
+                if (adaPlts && filterOpt !== "SHOW_ALL" && filterOpt !== "SELAIN_NODATA") lolos = false;
+                
+                if (lolos && lolosFilterUnit(row, '2') && lolosFilterDaya(row.dayaCsv, '2')) {
+                    counter++; const tr = document.createElement('tr');
+                    const textMoM = adaPlts ? "☀️ PLTS" : (!bisaBanding ? "no data" : (dS.avg === 0 ? "-" : (devMoM > 0 ? "+" : "") + (devMoM * 100).toFixed(1) + "%"));
+                    const kelasMoM = adaPlts ? 'text-neutral' : (!bisaBanding ? 'text-nodata' : (devMoM >= 0 ? 'text-plus' : 'text-minus'));
+                    const nilaiUrutMoM = adaPlts ? 0 : (!bisaBanding ? -999 : devMoM);
+                    const canvasId = "canvas_m2_" + row.idpel;
+                    let barisHtml = `<td><span class="badge bg-secondary">${row.idpel}</span><span class="small-text">${row.up3} / ${row.ulp}</span></td><td><strong>${htmlNama(row.nama)}</strong></td>
+                                  <td class="text-center-cell" style="vertical-align:middle;"><canvas id="${canvasId}" width="120" height="26"></canvas></td>`;
+                    let points = [];
+                    listBulanTerpilihUser.forEach(ym => {
+                        const obj = row.semuaBulanData[ym];
+                        if (!adaData(obj)) {
+                            points.push(null);
+                            barisHtml += `<td class="cell-nodata" data-v="-1">no data</td>`;
+                            return;
+                        }
+                        points.push(obj.avg);
+                        const bisaKlik = (ym === uploadYMDetected) || !bulanHarianTersedia || bulanHarianTersedia.indexOf(ym) !== -1;
+                        barisHtml += `<td class="text-end${bisaKlik ? ' sel-klik' : ''}" data-v="${obj.avg}"${bisaKlik ? ` onclick="bukaDetailHarian('${row.idpel}','${ym}')" title="Klik untuk melihat semua bacaan bulan ini"` : ''}><strong>${formatEnergi(obj.avg)}</strong><br><span class="sub-daya-info">${obj.daya>0?obj.daya.toLocaleString()+' VA':'-'}</span>${obj.plts ? '<span class="badge-plts" title="Bulan ini berstatus PLTS">☀️ PLTS</span>' : ''}${obj.dayaLalu ? `<span class="badge-daya" title="Daya berubah dari ${obj.dayaLalu.toLocaleString()} VA ke ${obj.daya.toLocaleString()} VA (pengukuran berbeda)">⚡ Daya berubah</span>` : ''}</td>`;
+                    });
+                    barisHtml += `<td class="text-end ${kelasMoM} fw-bold" data-v="${nilaiUrutMoM}" style="vertical-align:middle;">${textMoM}${(dA.dayaLalu || dS.dayaLalu) ? ' <span title="Ada perubahan daya pada bulan yang dibandingkan, deviasi kurang sebanding">⚡</span>' : ''}</td>
+                                  <td style="font-size:11px;">${row.notes ? row.notes.pesan : '-'} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn btn-primary" style="padding:2px 5px; font-size:10px;">📝 Update</button></td>`;
+                    tr.innerHTML = barisHtml; tbody.appendChild(tr);
+                    drawSparklineDinamis(canvasId, points);
+                }
+            });
+            document.getElementById('notifAman2').style.display = counter === 0 ? 'block' : 'none';
+            document.getElementById('containerHasil2').style.display = counter === 0 ? 'none' : 'block';
+            let fV = document.getElementById('searchMenu2').value; if(fV) cariTabelLokal('tabelAudit2', 'searchMenu2');
+        }
+
+        // ==========================================================
+        // DETAIL BACAAN HARIAN (klik sel bulan di Menu 1)
+        // - Bulan file CSV unggahan : dibaca langsung dari CSV di browser
+        // - Bulan lain              : mengunduh harian_YYYY-MM.json (hanya saat diklik, lalu disimpan sementara)
+        // Format file harian: {d: {idpel: [menit, r, s, t, menit, r, s, t, ...]}}, menit = menit sejak tgl 1 pukul 00:00.
+        // ==========================================================
+        const harianCache = {};
+        let harianCsvIndex = null;
+        let dataDetailHarian = null;
+        const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        function muatHarianBulan(ym, g) {
+            const kk = ym + '|' + g;
+            if (!harianCache[kk]) {
+                harianCache[kk] = fetch('harian_' + ym + '_' + g + '.enc', { cache: 'no-cache' })
+                    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(async h => bukaPaket(h, await kunciGrupSesi(g), g))
+                    .catch(e => { delete harianCache[kk]; throw e; });
+            }
+            return harianCache[kk];
+        }
+
+        function indeksHarianCsv() {
+            if (harianCsvIndex && harianCsvIndex.src === rowsJuniCache && harianCsvIndex.ym === uploadYMDetected) return harianCsvIndex.map;
+            const map = {};
+            const [uy, um] = uploadYMDetected.split('-').map(Number);
+            const awal = Date.UTC(uy, um - 1, 1);
+            rowsJuniCache.forEach(row => {
+                const idRaw = row['idpel']; if (!idRaw) return;
+                const idpel = String(idRaw).replace(/\.0$/, '').trim();
+                const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(row['tanggal'] || '').trim());
+                if (!m) return;
+                const nil = KOLOM_NILAI.map(k => { const v = parseFloat(String(row[k] == null ? '' : row[k]).trim().replace(',', '.')); return isNaN(v) ? null : Math.abs(v); });
+                if (nil.every(v => v === null)) return;
+                const menit = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - awal) / 60000);
+                (map[idpel] = map[idpel] || []).push([menit, nil[0], nil[1], nil[2]]);
+            });
+            for (const id in map) {
+                map[id].sort((a, b) => a[0] - b[0]);
+                map[id] = [].concat(...map[id]);
+            }
+            harianCsvIndex = { src: rowsJuniCache, ym: uploadYMDetected, map: map };
+            return map;
+        }
+
+        function labelWaktu(ym, menit) {
+            const [y, mo] = ym.split('-').map(Number);
+            const tgl = new Date(Date.UTC(y, mo - 1, 1) + menit * 60000);
+            const p = n => String(n).padStart(2, '0');
+            return { hari: NAMA_HARI[tgl.getUTCDay()], tgl: p(tgl.getUTCDate()) + '/' + p(tgl.getUTCMonth() + 1),
+                     jam: p(tgl.getUTCHours()) + ':' + p(tgl.getUTCMinutes()), akhirPekan: [0, 6].includes(tgl.getUTCDay()) };
+        }
+
+        function tutupDetailHarian() { document.getElementById('modalHarian').classList.remove('open'); }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupDetailHarian(); });
+
+        async function bukaDetailHarian(idpel, ym) {
+            const barisInfo = arrayHasilMenu2.find(r => r.idpel === idpel);
+            document.getElementById('judulHarian').innerHTML = htmlNama(barisInfo ? barisInfo.nama : '') + ' — ' + escHtml(idpel);
+            document.getElementById('subjudulHarian').innerText = 'Bacaan ' + konversiLabelBulan(ym) + ' (nilai energi per bacaan, R+S+T)';
+            const isi = document.getElementById('isiHarian');
+            isi.innerHTML = '<p style="padding:20px 0;">⏳ Memuat bacaan...</p>';
+            document.getElementById('modalHarian').classList.add('open');
+            let flat;
+            const grpPel = trendMaster[idpel] && trendMaster[idpel].grp;
+            try {
+                if (ym === uploadYMDetected && rowsJuniCache) {
+                    flat = indeksHarianCsv()[idpel];
+                } else if (grpPel) {
+                    const f = await muatHarianBulan(ym, grpPel);
+                    flat = f.d[idpel];
+                }
+            } catch (err) {
+                isi.innerHTML = '<p class="text-danger fw-bold" style="padding:15px 0;">❌ File <code>harian_' + escHtml(ym) + '_' + escHtml(grpPel) + '.enc</code> tidak ditemukan / gagal dimuat (' + escHtml(err.message) + '). Jalankan ulang skrip Python lalu upload semua file di folder hasil_upload ke GitHub.</p>';
+                return;
+            }
+            if (!flat || flat.length === 0) {
+                isi.innerHTML = '<p style="padding:15px 0;">Tidak ada bacaan untuk pelanggan ini di bulan ' + konversiLabelBulan(ym) + '.</p>';
+                return;
+            }
+            const baca = [];
+            for (let i = 0; i < flat.length; i += 4) {
+                const f = [flat[i + 1], flat[i + 2], flat[i + 3]];
+                const ada = f.filter(v => v !== null && v !== undefined);
+                baca.push({ menit: flat[i], r: f[0], s: f[1], t: f[2], total: ada.reduce((a, b) => a + b, 0) });
+            }
+            dataDetailHarian = { ym: ym, baca: baca };
+            const nNol = baca.filter(b => b.total === 0).length;
+            const rata = baca.reduce((a, b) => a + b.total, 0) / baca.length;
+            const maks = Math.max(...baca.map(b => b.total));
+            isi.innerHTML =
+                '<div class="ringkas-harian">' +
+                '<div>Jumlah bacaan<strong>' + baca.length + '</strong></div>' +
+                '<div>Rata-rata<strong>' + formatEnergi(rata) + '</strong></div>' +
+                '<div>Maksimum<strong>' + formatEnergi(maks) + '</strong></div>' +
+                '<div class="nol">Bacaan nol<strong>' + nNol + '</strong></div></div>' +
+                '<canvas id="grafikHarian" height="230" style="width:100%;"></canvas>' +
+                '<div style="font-size:11px; color:#6c757d; margin:4px 0;">Titik biru = bacaan, titik merah = bacaan nol, garis oranye = rata-rata per hari, latar abu-abu = Sabtu/Minggu.</div>' +
+                '<label style="font-size:12px; cursor:pointer;"><input type="checkbox" id="hanyaNolHarian" onchange="renderTabelHarian()"> Hanya tampilkan bacaan nol</label>' +
+                '<div id="tabelHarianWrap"><table id="tabelHarian"><thead><tr><th>Waktu</th><th>R</th><th>S</th><th>T</th><th>Total</th></tr></thead><tbody></tbody></table></div>';
+            renderTabelHarian();
+            gambarGrafikHarian();
+        }
+
+        function renderTabelHarian() {
+            if (!dataDetailHarian) return;
+            const hanyaNol = document.getElementById('hanyaNolHarian').checked;
+            const fmt = v => (v === null || v === undefined) ? '-' : formatEnergi(v);
+            const tb = document.querySelector('#tabelHarian tbody');
+            tb.innerHTML = dataDetailHarian.baca.filter(b => !hanyaNol || b.total === 0).map(b => {
+                const w = labelWaktu(dataDetailHarian.ym, b.menit);
+                return '<tr class="' + (b.total === 0 ? 'baris-nol' : '') + '"><td>' + w.hari + ' ' + w.tgl + ' ' + w.jam + '</td><td>' + fmt(b.r) + '</td><td>' + fmt(b.s) + '</td><td>' + fmt(b.t) + '</td><td><strong>' + formatEnergi(b.total) + '</strong></td></tr>';
+            }).join('');
+        }
+
+        function gambarGrafikHarian() {
+            const cv = document.getElementById('grafikHarian'); if (!cv || !dataDetailHarian) return;
+            const { ym, baca } = dataDetailHarian;
+            const W = cv.width = Math.max(320, cv.clientWidth || 900), H = cv.height = 230;
+            const ctx = cv.getContext('2d');
+            const [y, mo] = ym.split('-').map(Number);
+            const hariBulan = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+            const totalMenit = Math.max(hariBulan * 1440, ...baca.map(b => b.menit + 1));
+            const kiri = 48, kanan = 8, atas = 10, bawah = 24;
+            const maxV = Math.max(...baca.map(b => b.total), 1) * 1.08;
+            const X = m => kiri + (m / totalMenit) * (W - kiri - kanan);
+            const Y = v => H - bawah - (v / maxV) * (H - atas - bawah);
+            ctx.clearRect(0, 0, W, H);
+            // latar akhir pekan + label tanggal
+            ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+            for (let d = 0; d < Math.ceil(totalMenit / 1440); d++) {
+                const w = labelWaktu(ym, d * 1440);
+                if (w.akhirPekan) { ctx.fillStyle = '#eef0f3'; ctx.fillRect(X(d * 1440), atas, X((d + 1) * 1440) - X(d * 1440), H - atas - bawah); }
+                if ((d + 1) % 5 === 0 || d === 0) { ctx.fillStyle = '#6c757d'; ctx.fillText(String(d + 1), X(d * 1440 + 720), H - 8); }
+            }
+            // sumbu Y
+            ctx.textAlign = 'right'; ctx.fillStyle = '#6c757d'; ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const v = maxV * i / 4 / 1.08 * 1.08, yy = Y(v);
+                ctx.beginPath(); ctx.moveTo(kiri, yy); ctx.lineTo(W - kanan, yy); ctx.stroke();
+                ctx.fillText(formatEnergi(v), kiri - 4, yy + 3);
+            }
+            // rata-rata per hari
+            const perHari = {};
+            baca.forEach(b => { const d = Math.floor(b.menit / 1440); (perHari[d] = perHari[d] || []).push(b.total); });
+            ctx.beginPath(); ctx.strokeStyle = '#fd7e14'; ctx.lineWidth = 1.8;
+            let mulai = true;
+            Object.keys(perHari).map(Number).sort((a, b) => a - b).forEach(d => {
+                const r = perHari[d].reduce((a, b) => a + b, 0) / perHari[d].length;
+                const px = X(d * 1440 + 720), py = Y(r);
+                if (mulai) { ctx.moveTo(px, py); mulai = false; } else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            // titik bacaan (nol digambar paling atas)
+            baca.filter(b => b.total !== 0).forEach(b => { ctx.beginPath(); ctx.arc(X(b.menit), Y(b.total), 2.6, 0, 6.2832); ctx.fillStyle = '#2563eb'; ctx.fill(); });
+            baca.filter(b => b.total === 0).forEach(b => { ctx.beginPath(); ctx.arc(X(b.menit), Y(0), 4, 0, 6.2832); ctx.fillStyle = '#dc3545'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); });
+        }
+
+        function bukaFormCatatan(idpel) {
+            const urlForm = "https://docs.google.com/forms/d/e/1FAIpQLSd_O4TcPVLk169ck0-Qb3YI48n-PrRcMyhiRYS2el5I6Iv1wg/viewform";
+            window.open(urlForm, '_blank');
+        }
+
+        function drawSparklineDinamis(canvasId, points) {
+            const canvas = document.getElementById(canvasId); if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Bulan 'no data' (null) tidak digambar sebagai nol: garis terputus di bulan kosong
+            const valid = points.filter(p => p !== null && p !== undefined);
+            if (valid.length === 0) return;
+            const maxV = Math.max(...valid, 1.0); const minV = Math.min(...valid, 0.0);
+            const range = maxV - minV;
+            const stepX = canvas.width / (points.length - 1 || 1);
+            const coords = points.map((p, i) => (p === null || p === undefined) ? null
+                : { x: i * stepX, y: canvas.height - ((p - minV) / range * (canvas.height - 8) + 4) });
+            ctx.beginPath(); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+            let pena = false;
+            coords.forEach(c => {
+                if (!c) { pena = false; return; }
+                if (!pena) { ctx.moveTo(c.x, c.y); pena = true; } else { ctx.lineTo(c.x, c.y); }
+            });
+            ctx.stroke();
+            let idxAkhirValid = -1;
+            coords.forEach((c, i) => { if (c) idxAkhirValid = i; });
+            coords.forEach((c, i) => {
+                if (!c) return;
+                ctx.beginPath(); ctx.arc(c.x, c.y, i === idxAkhirValid ? 3.5 : 2.5, 0, 2 * Math.PI);
+                ctx.fillStyle = i === idxAkhirValid ? '#dc3545' : '#718096';
+                ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+            });
+        }
+
+        function urutkanKolomTabelMurni(tabelId, colIndex, isNumeric) {
+            const tbody = document.getElementById(tabelId).querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            arahSortState = !arahSortState;
+            rows.sort((a, b) => {
+                let cellA = a.getElementsByTagName('td')[colIndex];
+                let cellB = b.getElementsByTagName('td')[colIndex];
+                if (!cellA || !cellB) return 0;
+                let vA = teksSel(cellA).trim();
+                let vB = teksSel(cellB).trim();
+                if (isNumeric) {
+                    vA = cellA.dataset.v !== undefined ? parseFloat(cellA.dataset.v) || 0 : parseFloat(vA.replace(/[^\d.-]/g, '')) || 0;
+                    vB = cellB.dataset.v !== undefined ? parseFloat(cellB.dataset.v) || 0 : parseFloat(vB.replace(/[^\d.-]/g, '')) || 0;
+                    return arahSortState ? vA - vB : vB - vA;
+                }
+                return arahSortState ? vA.localeCompare(vB) : vB.localeCompare(vA);
+            });
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
+        // Pencarian lokal. Kolom ID & Nama berbeda per tabel:
+        //   tabelAudit2  -> ID di kolom 0, Nama di kolom 1
+        //   tabelAuditM3 -> UP3(0) ULP(1) ID(2) Nama(3)
+        const KOLOM_CARI = { tabelAudit2: [0, 1], tabelAuditM3: [2, 3] };
+
+        function cariTabelLokal(tId, iId) {
+            const f = document.getElementById(iId).value.toLowerCase().trim();
+            const [cId, cNm] = KOLOM_CARI[tId] || [0, 1];
+            const rows = document.getElementById(tId).querySelectorAll('tbody tr');
+            let tampil = 0;
+            rows.forEach(tr => {
+                const id = tr.cells[cId] ? tr.cells[cId].textContent.toLowerCase() : '';
+                const nm = tr.cells[cNm] ? teksSel(tr.cells[cNm]).toLowerCase() : '';
+                const cocok = id.includes(f) || nm.includes(f);
+                tr.style.display = cocok ? '' : 'none';
+                if (cocok) tampil++;
+            });
+            if (tId === 'tabelAuditM3') {
+                document.getElementById('counterHasilM3').innerText = f
+                    ? `Pencarian "${f}": ${tampil} pelanggan ditemukan.`
+                    : `Menampilkan ${rows.length} pelanggan dari ${arrayHasilM3.length} data.`;
+            }
+        }
+
+        function prosesSaringanDropdownMenu2Only() { if (arrayHasilMenu2.length > 0) renderSaringanMenu2(); }
+
+        function exportTabelKeExcelMurni(tabelId, namaFile) {
+            const tabel = document.getElementById(tabelId);
+            // Kloning tabel lalu buang baris yang sedang disembunyikan kotak pencarian,
+            // agar hasil export = persis apa yang terlihat di layar
+            const klon = tabel.cloneNode(true);
+            // Nama asli tidak ikut ke file Excel: ganti dengan nama tersamar (dan buang atribut data-r)
+            klon.querySelectorAll('.nm').forEach(sp => sp.replaceWith(document.createTextNode(sp.dataset.m)));
+            klon.querySelectorAll('tbody tr').forEach(tr => {
+                if (tr.style.display === 'none') tr.remove();
+            });
+            let htmlTabel = klon.outerHTML;
+            htmlTabel = htmlTabel.replace(/<canvas[^>]*>([\s\S]*?)<\/canvas>/gi, '[Sparkline]');
+            htmlTabel = htmlTabel.replace(/<button[^>]*>([\s\S]*?)<\/button>/gi, '');
+            const templateUang = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:office" xmlns="http://www.w3.org/TR/REC-html40"><head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet1</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--><meta charset="utf-8"></head><body><table>${htmlTabel}</table></body></html>`;
+            const dataBlob = new Blob([templateUang], { type: 'application/vnd.ms-excel' });
+            const linkDownload = document.createElement('a');
+            linkDownload.href = URL.createObjectURL(dataBlob);
+            linkDownload.download = namaFile + '_' + new Date().toISOString().slice(0,10) + '.xls';
+            document.body.appendChild(linkDownload);
+            linkDownload.click();
+            document.body.removeChild(linkDownload);
+        }
+        // ==========================================================
+        // MENU 3: ANALISIS JAM NYALA (NON AMR 3 FASA)
+        // ==========================================================
+        let jnData = null;       // JSON jam nyala (lazy loaded)
+        let jnLoaded = false;
+        let arrayHasilM3 = [];
+
+        async function muatJamNyalaLazy() {
+            if (jnLoaded) return;
+            jnLoaded = true;
+            try {
+                const grups = sesi.unit === 'UID' ? GRUP_UP3.concat([GRUP_LAIN]) : [sesi.unit];
+                let gabung = null;
+                for (const g of grups) {
+                    const r = await fetch('jamnyala_' + g + '.enc', { cache: 'no-cache' });
+                    if (!r.ok) { if (r.status === 404) continue; throw new Error('HTTP ' + r.status); }
+                    const paket = await bukaPaket(await r.json(), await kunciGrupSesi(g), g);
+                    if (!gabung) gabung = paket; else Object.assign(gabung.pelanggan, paket.pelanggan);
+                }
+                if (!gabung) throw new Error('file jamnyala_*.enc tidak ditemukan');
+                jnData = gabung;
+                inisialisasiDropdownM3();
+                console.log('✅ Data Jam Nyala dimuat: ' + Object.keys(gabung.pelanggan).length + ' pelanggan.');
+            } catch (err) {
+                jnLoaded = false;
+                console.warn('⚠️ Gagal memuat data jam nyala:', err);
+                const el = document.getElementById('notifAmanM3');
+                el.innerHTML = '<h3 style="margin:0 0 5px 0;">⚠️ Data Belum Tersedia</h3><p style="margin:0;">File jamnyala_&lt;UP3&gt;.enc belum ditemukan. Jalankan hitung_jn.py lalu enkripsi_jamnyala.py, kemudian unggah hasilnya.</p>';
+                el.style.display = 'block'; el.style.background = '#fff3cd'; el.style.color = '#856404';
+            }
+        }
+
+        function inisialisasiDropdownM3() {
+            if (!jnData) return;
+            const selA = document.getElementById('rentangAwalM3');
+            const selB = document.getElementById('rentangAkhirM3');
+            selA.innerHTML = ''; selB.innerHTML = '';
+            jnData.bulan_ts.forEach(ym => {
+                let o1 = document.createElement('option'); o1.value = ym; o1.innerText = konversiLabelBulan(ym);
+                selA.appendChild(o1);
+                let o2 = document.createElement('option'); o2.value = ym; o2.innerText = konversiLabelBulan(ym);
+                selB.appendChild(o2);
+            });
+            // Default: 12 bulan terakhir
+            const n = jnData.bulan_ts.length;
+            selA.value = jnData.bulan_ts[Math.max(0, n - 12)];
+            selB.value = jnData.bulan_ts[n - 1];
+            validasiRentangM3(true);
+        }
+
+        let bulanTerpilihM3 = [];
+        function validasiRentangM3(skipRender) {
+            if (!jnData) return false;
+            const a = document.getElementById('rentangAwalM3').value;
+            const b = document.getElementById('rentangAkhirM3').value;
+            const iA = jnData.bulan_ts.indexOf(a), iB = jnData.bulan_ts.indexOf(b);
+            if (iA < 0 || iB < 0 || iA > iB || (iB - iA + 1) > 12) {
+                document.getElementById('notifErrorM3').style.display = 'block';
+                return false;
+            }
+            document.getElementById('notifErrorM3').style.display = 'none';
+            bulanTerpilihM3 = jnData.bulan_ts.slice(iA, iB + 1);
+            if (!skipRender && arrayHasilM3.length > 0) renderSaringanMenu3();
+            return true;
+        }
+
+        function lolosFilterDayaM3(daya) {
+            const sel = document.getElementById('filterDaya_3').value;
+            if (sel === 'ALL') return true;
+            const d = parseInt(daya) || 0;
+            if (sel === 'D1') return d <= 41500;
+            if (sel === 'D2') return d >= 53000 && d <= 197000;
+            if (sel === 'D3') return d > 197000;
+            return true;
+        }
+
+        function eksekusiModul3() {
+            if (!jnData) { alert('Data Jam Nyala belum dimuat.'); return; }
+            if (!validasiRentangM3(true)) return;
+            const btn = document.getElementById('btnProses3');
+            btn.disabled = true; btn.className = 'btn btn-warning'; btn.innerHTML = '⏳ Memproses...';
+
+            setTimeout(function() {
+                arrayHasilM3 = [];
+                const bulanAkhir = bulanTerpilihM3[bulanTerpilihM3.length - 1];
+                const thnSblm = jnData.tahun_sblm;
+
+                for (let idpel in jnData.pelanggan) {
+                    const p = jnData.pelanggan[idpel];
+                    const offset = p.o || 0;
+
+                    // Rebuild full timeseries (with nulls for pre-valid months)
+                    const fullTs = {};
+                    for (let i = 0; i < jnData.bulan_ts.length; i++) {
+                        if (i < offset) fullTs[jnData.bulan_ts[i]] = null;
+                        else fullTs[jnData.bulan_ts[i]] = (i - offset < p.v.length) ? p.v[i - offset] : null;
+                    }
+
+                    // Nilai bulan akhir
+                    const valAkhir = fullTs[bulanAkhir];
+                    if (valAkhir === null || valAkhir === undefined) continue; // belum ada data
+
+                    // Nilai bulan sebelumnya (MoM)
+                    const idxAkhir = jnData.bulan_ts.indexOf(bulanAkhir);
+                    const bulanSblm = idxAkhir > 0 ? jnData.bulan_ts[idxAkhir - 1] : null;
+                    const valSblm = bulanSblm ? fullTs[bulanSblm] : null;
+                    const devMoM = (valSblm && valSblm > 0) ? ((valAkhir - valSblm) / valSblm) : null;
+
+                    // Timeseries untuk grafik
+                    const tsGrafik = bulanTerpilihM3.map(ym => fullTs[ym]);
+
+                    // Catatan: cek notesLive, lalu fallback ke trendMaster
+                    const fallbackNotes = (trendMaster[idpel] && trendMaster[idpel].notes) || null;
+
+                    arrayHasilM3.push({
+                        idpel, nama: p.n, up3: p.u, ulp: p.l, tarif: p.t, daya: p.d,
+                        ringkasan: p.r, tsGrafik, valAkhir, devMoM, fullTs,
+                        thnSblm, notes: ambilCatatan(idpel, fallbackNotes)
+                    });
+                }
+
+                renderSaringanMenu3();
+                btn.disabled = false; btn.className = 'btn'; btn.style.backgroundColor = '#6f42c1'; btn.innerHTML = '📊 Jalankan Analisis Menu 2';
+            }, 50);
+        }
+
+        function hitungDevDinamis(row) {
+            const mode = document.getElementById('devDinamisM3').value;
+            const bulanAkhir = bulanTerpilihM3[bulanTerpilihM3.length - 1];
+            const val = row.valAkhir;
+            const ring = row.ringkasan[String(row.thnSblm)];
+
+            if (mode === 'YOY') {
+                // Bulan yang sama tahun lalu
+                const parts = bulanAkhir.split('-');
+                const ymLalu = (parseInt(parts[0]) - 1) + '-' + parts[1];
+                const valLalu = row.fullTs[ymLalu];
+                if (valLalu !== null && valLalu !== undefined && valLalu > 0) return (val - valLalu) / valLalu;
+                return null;
+            }
+            if (!ring) return null;
+            const [avg, mx, mn] = ring;
+            if (mode === 'VS_AVG' && avg > 0) return (val - avg) / avg;
+            if (mode === 'VS_MAX' && mx > 0) return (val - mx) / mx;
+            if (mode === 'VS_MIN' && mn > 0) return (val - mn) / mn;
+            return null;
+        }
+
+        function labelDevDinamis() {
+            const m = document.getElementById('devDinamisM3').value;
+            if (m === 'YOY') return 'Deviasi YoY';
+            if (m === 'VS_AVG') return 'vs Avg ' + (jnData ? jnData.tahun_sblm : '');
+            if (m === 'VS_MAX') return 'vs Max ' + (jnData ? jnData.tahun_sblm : '');
+            if (m === 'VS_MIN') return 'vs Min ' + (jnData ? jnData.tahun_sblm : '');
+            return 'Deviasi';
+        }
+
+        function renderSaringanMenu3() {
+            if (!jnData || arrayHasilM3.length === 0) return;
+            const thead = document.getElementById('headTabelM3');
+            const tbody = document.getElementById('bodyTabelM3');
+
+            // Build header
+            let hdr1 = '<tr><th rowspan="2">UP3</th><th rowspan="2">ULP</th><th rowspan="2" class="sortable" onclick="urutkanKolomTabelMurni(\'tabelAuditM3\',2,true)">ID Pel</th><th rowspan="2" class="sortable" onclick="urutkanKolomTabelMurni(\'tabelAuditM3\',3,false)">Nama</th><th rowspan="2">Tarif</th><th rowspan="2" class="sortable" onclick="urutkanKolomTabelMurni(\'tabelAuditM3\',5,true)">Daya</th>';
+            let hdr2 = '<tr>';
+            jnData.tahun_ring.forEach((thn, i) => {
+                hdr1 += `<th rowspan="2" class="sortable" style="background-color:#6f42c1;" onclick="urutkanKolomTabelMurni('tabelAuditM3',${6+i},true)">${thn}</th>`;
+            });
+            const colTrend = 6 + jnData.tahun_ring.length;
+            hdr1 += `<th rowspan="2" style="min-width:280px; background-color:#2b4c7e;">Trend Jam Nyala</th>`;
+            hdr1 += `<th rowspan="2" class="sortable" onclick="urutkanKolomTabelMurni('tabelAuditM3',${colTrend+1},true)">MoM</th>`;
+            hdr1 += `<th rowspan="2" class="sortable" onclick="urutkanKolomTabelMurni('tabelAuditM3',${colTrend+2},true)">${labelDevDinamis()}</th>`;
+            hdr1 += `<th rowspan="2">Catatan Lapangan</th>`;
+            hdr1 += '</tr>';
+            thead.innerHTML = hdr1;
+
+            // Build rows
+            tbody.innerHTML = '';
+            let counter = 0;
+            arrayHasilM3.forEach(row => {
+                if (!lolosFilterUnit(row, '3')) return;
+                if (!lolosFilterDayaM3(row.daya)) return;
+
+                counter++;
+                const tr = document.createElement('tr');
+
+                // Ringkasan tahunan (tumpuk avg/max/min)
+                let ringHtml = '';
+                jnData.tahun_ring.forEach(thn => {
+                    const r = row.ringkasan[String(thn)];
+                    if (r) {
+                        ringHtml += `<td class="text-center-cell"><strong>${r[0]}</strong><span class="small-text">max ${r[1]} | min ${r[2]}</span></td>`;
+                    } else {
+                        ringHtml += '<td class="text-center-cell text-muted">-</td>';
+                    }
+                });
+
+                // Trend line SVG
+                const svgId = 'svg_m3_' + row.idpel;
+                const trendHtml = `<td style="padding:4px;"><div id="${svgId}" style="width:280px;height:70px;"></div></td>`;
+
+                // Deviasi MoM
+                const momTxt = row.devMoM !== null ? ((row.devMoM >= 0 ? '+' : '') + (row.devMoM * 100).toFixed(1) + '%') : '-';
+                const momClass = row.devMoM !== null ? (row.devMoM >= 0 ? 'text-plus' : 'text-minus') : '';
+
+                // Deviasi dinamis
+                const devD = hitungDevDinamis(row);
+                const devDTxt = devD !== null ? ((devD >= 0 ? '+' : '') + (devD * 100).toFixed(1) + '%') : '-';
+                const devDClass = devD !== null ? (devD >= 0 ? 'text-plus' : 'text-minus') : '';
+
+                tr.innerHTML = `
+                    <td>${row.up3}</td>
+                    <td>${row.ulp}</td>
+                    <td><span class="badge bg-secondary">${row.idpel}</span></td>
+                    <td><strong>${htmlNama(row.nama)}</strong></td>
+                    <td class="text-center-cell">${row.tarif}</td>
+                    <td class="text-center-cell"><span class="badge bg-daya">${row.daya.toLocaleString()} VA</span></td>
+                    ${ringHtml}
+                    ${trendHtml}
+                    <td class="text-end ${momClass}" data-sort-value="${row.devMoM !== null ? row.devMoM : -999}">${momTxt}</td>
+                    <td class="text-end ${devDClass}" data-sort-value="${devD !== null ? devD : -999}">${devDTxt}</td>
+                    <td style="font-size:11px;">${row.notes ? row.notes.pesan : '-'} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn" style="background-color:#6f42c1; padding:2px 5px; font-size:10px;">📝 Update</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('containerHasilM3').style.display = 'block';
+            document.getElementById('notifAmanM3').style.display = 'none';
+            document.getElementById('counterHasilM3').innerText = `Menampilkan ${counter} pelanggan dari ${arrayHasilM3.length} data.`;
+
+            // Terapkan ulang kata kunci pencarian (jika ada) setelah tabel dirender ulang
+            if (document.getElementById('searchMenu3').value.trim()) cariTabelLokal('tabelAuditM3', 'searchMenu3');
+
+            // Render SVG trend lines after DOM is ready
+            setTimeout(() => renderSemuaTrendSVG(), 50);
+        }
+
+        function renderSemuaTrendSVG() {
+            arrayHasilM3.forEach(row => {
+                const container = document.getElementById('svg_m3_' + row.idpel);
+                if (!container || container.querySelector('svg')) return;
+                if (!lolosFilterUnit(row, '3') || !lolosFilterDayaM3(row.daya)) return;
+
+                const vals = row.tsGrafik;
+                const labels = bulanTerpilihM3.map(ym => ym.slice(5)); // "01", "02", etc
+                const validVals = vals.filter(v => v !== null && v !== undefined);
+                if (validVals.length === 0) { container.innerHTML = '<span class="small-text">Tidak ada data</span>'; return; }
+
+                const W = 280, H = 70, padL = 10, padR = 10, padT = 18, padB = 16;
+                const plotW = W - padL - padR, plotH = H - padT - padB;
+                const maxV = Math.max(...validVals, 1), minV = Math.min(...validVals, 0);
+                const range = maxV - minV || 1;
+
+                // Build points
+                const points = [];
+                vals.forEach((v, i) => {
+                    if (v === null || v === undefined) return;
+                    const x = padL + (vals.length > 1 ? i / (vals.length - 1) : 0.5) * plotW;
+                    const y = padT + plotH - ((v - minV) / range) * plotH;
+                    points.push({ x, y, v, lbl: labels[i] });
+                });
+
+                let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:sans-serif;">`;
+                // Line
+                if (points.length > 1) {
+                    const polyStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+                    svg += `<polyline points="${polyStr}" fill="none" stroke="#4a6fa5" stroke-width="1.5" stroke-linejoin="round"/>`;
+                }
+                // Points + labels
+                points.forEach((p, i) => {
+                    const isOver720 = p.v > 720;
+                    const color = isOver720 ? '#dc3545' : '#1e3a8a';
+                    const r = 2.5;
+                    // Label above or below depending on position
+                    const labelY = p.y < padT + 12 ? p.y + 12 : p.y - 5;
+                    svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${color}" class="jn-dot" data-idx="${i}"/>`;
+                    svg += `<text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="7" fill="${color}" font-weight="bold" class="jn-lbl" data-idx="${i}">${Math.round(p.v)}</text>`;
+                });
+                svg += '</svg>';
+                container.innerHTML = svg;
+
+                // Zoom on hover
+                const svgEl = container.querySelector('svg');
+                svgEl.querySelectorAll('.jn-dot').forEach(dot => {
+                    const idx = dot.getAttribute('data-idx');
+                    dot.addEventListener('mouseenter', () => {
+                        dot.setAttribute('r', '5');
+                        const lbl = svgEl.querySelector(`.jn-lbl[data-idx="${idx}"]`);
+                        if (lbl) { lbl.setAttribute('font-size', '11'); lbl.setAttribute('font-weight', 'bold'); }
+                    });
+                    dot.addEventListener('mouseleave', () => {
+                        dot.setAttribute('r', '2.5');
+                        const lbl = svgEl.querySelector(`.jn-lbl[data-idx="${idx}"]`);
+                        if (lbl) { lbl.setAttribute('font-size', '7'); }
+                    });
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
