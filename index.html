@@ -64,6 +64,12 @@
         .text-neutral { color: #6c757d; font-weight: bold; }
         .badge-plts { background: #fff3cd; color: #856404; border: 1px solid #ffe08a; font-size: 10px; padding: 1px 4px; border-radius: 3px; display: block; width: fit-content; margin: 2px 0 0 auto; }
         canvas { background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; }
+        /* Hasil pemeriksaan di kolom catatan */
+        .badge-hasil { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+        .hasil-normal { background: #d1e7dd; color: #0f5132; }
+        .hasil-kelainan { background: #f8d7da; color: #842029; }
+        .hasil-lain { background: #e2e3e5; color: #41464b; }
+        .tgl-periksa { font-size: 10px; color: #6c757d; }
         /* Login & nama tersamar */
         #layarLogin { position: fixed; inset: 0; background: #f4f6f9; z-index: 10001; display: flex; align-items: center; justify-content: center; padding: 15px; }
         #kotakLogin { background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); padding: 28px; width: 100%; max-width: 380px; }
@@ -513,6 +519,26 @@
                 .catch(err => console.warn('⚠️ Catatan lapangan gagal dimuat:', err));
         }
 
+        // Tampilan catatan: lencana hasil (Normal/Kelainan), tanggal pemeriksaan, lalu keterangan.
+        // Teks dari Form selalu di-escape (siapa pun yang mengisi Form bisa mengetik tag HTML).
+        const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        function formatTglPeriksa(t) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t || ''));
+            return m ? (+m[3]) + ' ' + BULAN_ID[+m[2] - 1] + ' ' + m[1] : String(t || '');
+        }
+        function htmlCatatan(n) {
+            if (!n) return '-';
+            let kepala = '';
+            if (n.hasil) {
+                const kel = n.hasil === 'Kelainan';
+                const gaya = n.hasil === 'Normal' || kel ? (kel ? 'hasil-kelainan' : 'hasil-normal') : 'hasil-lain';
+                kepala += '<span class="badge-hasil ' + gaya + '">' + (kel ? '⚠️ ' : (n.hasil === 'Normal' ? '✅ ' : '')) + escHtml(n.hasil) + '</span> ';
+            }
+            if (n.tgl) kepala += '<span class="tgl-periksa">📅 ' + escHtml(formatTglPeriksa(n.tgl)) + '</span>';
+            const bukti = /^https?:\/\//i.test(n.bukti || '') ? ' <a href="' + escHtml(String(n.bukti).split(',')[0].trim()) + '" target="_blank" rel="noopener" title="Bukti pemeriksaan (butuh akses ke file)">📎</a>' : '';
+            return (kepala ? kepala + bukti + '<br>' : '') + escHtml(n.pesan || '-');
+        }
+
         function ambilCatatan(idpel, fallbackJson) {
             if (notesLive && notesLive[String(idpel)]) return notesLive[String(idpel)];
             return fallbackJson || null;
@@ -858,7 +884,7 @@
                         barisHtml += `<td class="text-end${bisaKlik ? ' sel-klik' : ''}" data-v="${obj.avg}"${bisaKlik ? ` onclick="bukaDetailHarian('${row.idpel}','${ym}')" title="Klik untuk melihat semua bacaan bulan ini"` : ''}><strong>${formatEnergi(obj.avg)}</strong><br><span class="sub-daya-info">${obj.daya>0?obj.daya.toLocaleString()+' VA':'-'}</span>${obj.plts ? '<span class="badge-plts" title="Bulan ini berstatus PLTS">☀️ PLTS</span>' : ''}${obj.dayaLalu ? `<span class="badge-daya" title="Daya berubah dari ${obj.dayaLalu.toLocaleString()} VA ke ${obj.daya.toLocaleString()} VA (pengukuran berbeda)">⚡ Daya berubah</span>` : ''}</td>`;
                     });
                     barisHtml += `<td class="text-end ${kelasMoM} fw-bold" data-v="${nilaiUrutMoM}" style="vertical-align:middle;">${textMoM}${(dA.dayaLalu || dS.dayaLalu) ? ' <span title="Ada perubahan daya pada bulan yang dibandingkan, deviasi kurang sebanding">⚡</span>' : ''}</td>
-                                  <td style="font-size:11px;">${row.notes ? row.notes.pesan : '-'} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn btn-primary" style="padding:2px 5px; font-size:10px;">📝 Update</button></td>`;
+                                  <td style="font-size:11px;">${htmlCatatan(row.notes)} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn btn-primary" style="padding:2px 5px; font-size:10px;">📝 Update</button></td>`;
                     tr.innerHTML = barisHtml; tbody.appendChild(tr);
                     drawSparklineDinamis(canvasId, points);
                 }
@@ -1349,7 +1375,7 @@
                     ${trendHtml}
                     <td class="text-end ${momClass}" data-sort-value="${row.devMoM !== null ? row.devMoM : -999}">${momTxt}</td>
                     <td class="text-end ${devDClass}" data-sort-value="${devD !== null ? devD : -999}">${devDTxt}</td>
-                    <td style="font-size:11px;">${row.notes ? row.notes.pesan : '-'} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn" style="background-color:#6f42c1; padding:2px 5px; font-size:10px;">📝 Update</button></td>
+                    <td style="font-size:11px;">${htmlCatatan(row.notes)} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn" style="background-color:#6f42c1; padding:2px 5px; font-size:10px;">📝 Update</button></td>
                 `;
                 tbody.appendChild(tr);
             });
