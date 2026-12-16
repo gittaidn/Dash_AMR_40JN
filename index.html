@@ -530,9 +530,12 @@
             if (!n) return '-';
             let kepala = '';
             if (n.hasil) {
-                const kel = n.hasil === 'Kelainan';
-                const gaya = n.hasil === 'Normal' || kel ? (kel ? 'hasil-kelainan' : 'hasil-normal') : 'hasil-lain';
-                kepala += '<span class="badge-hasil ' + gaya + '">' + (kel ? '⚠️ ' : (n.hasil === 'Normal' ? '✅ ' : '')) + escHtml(n.hasil) + '</span> ';
+                // Dikenali dari awal teks, jadi 'Kelainan / Pelanggaran' dan 'Normal / Sesuai' juga terbaca
+                const h = String(n.hasil).trim().toLowerCase();
+                const kel = h.indexOf('kelainan') === 0 || h.indexOf('pelanggaran') === 0;
+                const nor = h.indexOf('normal') === 0 || h.indexOf('sesuai') === 0;
+                const gaya = kel ? 'hasil-kelainan' : (nor ? 'hasil-normal' : 'hasil-lain');
+                kepala += '<span class="badge-hasil ' + gaya + '">' + (kel ? '⚠️ Kelainan' : (nor ? '✅ Normal' : escHtml(n.hasil))) + '</span> ';
             }
             if (n.tgl) kepala += '<span class="tgl-periksa">📅 ' + escHtml(formatTglPeriksa(n.tgl)) + '</span>';
             const bukti = /^https?:\/\//i.test(n.bukti || '') ? ' <a href="' + escHtml(String(n.bukti).split(',')[0].trim()) + '" target="_blank" rel="noopener" title="Bukti pemeriksaan (butuh akses ke file)">📎</a>' : '';
