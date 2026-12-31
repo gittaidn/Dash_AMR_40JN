@@ -1223,6 +1223,40 @@
             return true;
         }
 
+
+        // ===== Daya per bulan (Menu 2) =====
+        // p.dy = [[bulan, daya, kode], ...]; kode 0 awal, 1 berubah (bulan pasti), 2 berubah (bulan tidak pasti)
+        function dayaPadaBulan(p, ym) {
+            if (!p.dy || !p.dy.length) return p.d;
+            let hasil = null;
+            for (const e of p.dy) { if (e[0] <= ym) hasil = e[1]; else break; }
+            return hasil === null ? p.dy[0][1] : hasil;
+        }
+        // Perubahan daya di antara bulan pembanding (ymB, tidak termasuk) sampai ymA (termasuk)
+        function perubahanDaya(p, ymB, ymA) {
+            if (!p.dy || !ymB || !ymA || ymB >= ymA) return null;
+            const ev = p.dy.filter(e => e[2] > 0 && e[0] > ymB && e[0] <= ymA);
+            if (!ev.length) return null;
+            return { dari: dayaPadaBulan(p, ymB), ke: dayaPadaBulan(p, ymA), pasti: ev.every(e => e[2] === 1) };
+        }
+        function ikonDaya(ch) {
+            if (!ch) return '';
+            const fmt = v => (v || 0).toLocaleString('id-ID');
+            const ket = ch.pasti
+                ? `Daya berubah ${fmt(ch.dari)} → ${fmt(ch.ke)} VA pada periode yang dibandingkan, deviasi kurang sebanding`
+                : `Daya kemungkinan berubah ${fmt(ch.dari)} → ${fmt(ch.ke)} VA di periode yang dibandingkan (bulan pastinya tidak diketahui), deviasi mungkin kurang sebanding`;
+            return ` <span title="${ket}" style="cursor:help;">${ch.pasti ? '⚡' : '⚡?'}</span>`;
+        }
+        function riwayatDayaTeks(p) {
+            if (!p.dy || p.dy.length < 2) return '';
+            const nm = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+            return p.dy.map(e => {
+                const [y, m] = e[0].split('-');
+                const tgl = e[2] === 2 ? `Paling lambat ${nm[+m - 1]} ${y}` : (e[2] === 0 ? `Awal (${nm[+m - 1]} ${y})` : `${nm[+m - 1]} ${y}`);
+                return `${tgl}: ${e[1].toLocaleString('id-ID')} VA${e[2] === 2 ? ' (bulan pastinya tidak diketahui)' : ''}`;
+            }).join('\n');
+        }
+
         function lolosFilterDayaM3(daya) {
             const sel = document.getElementById('filterDaya_3').value;
             if (sel === 'ALL') return true;
@@ -1271,8 +1305,12 @@
                     // Catatan: cek notesLive, lalu fallback ke trendMaster
                     const fallbackNotes = (trendMaster[idpel] && trendMaster[idpel].notes) || null;
 
+                    const dayaBulanIni = dayaPadaBulan(p, bulanAkhir);
+                    const chMoM = perubahanDaya(p, bulanSblm, bulanAkhir);
+                    const iAwalSel = jnData.bulan_ts.indexOf(bulanTerpilihM3[0]);
+                    const chRange = perubahanDaya(p, iAwalSel > 0 ? jnData.bulan_ts[iAwalSel - 1] : '0000-00', bulanAkhir);
                     arrayHasilM3.push({
-                        idpel, nama: p.n, up3: p.u, ulp: p.l, tarif: p.t, daya: p.d,
+                        idpel, nama: p.n, up3: p.u, ulp: p.l, tarif: p.t, daya: dayaBulanIni, dayaP: p, chMoM, chRange,
                         ringkasan: p.r, tsGrafik, valAkhir, devMoM, fullTs,
                         thnSblm, notes: ambilCatatan(idpel, fallbackNotes)
                     });
@@ -1303,6 +1341,16 @@
             if (mode === 'VS_MAX' && mx > 0) return (val - mx) / mx;
             if (mode === 'VS_MIN' && mn > 0) return (val - mn) / mn;
             return null;
+        }
+
+        function perubahanDayaDinamis(row) {
+            const mode = document.getElementById('devDinamisM3').value;
+            const bulanAkhir = bulanTerpilihM3[bulanTerpilihM3.length - 1];
+            if (mode === 'YOY') {
+                const parts = bulanAkhir.split('-');
+                return perubahanDaya(row.dayaP, (parseInt(parts[0]) - 1) + '-' + parts[1], bulanAkhir);
+            }
+            return perubahanDaya(row.dayaP, row.thnSblm + '-12', bulanAkhir);
         }
 
         function labelDevDinamis() {
@@ -1373,11 +1421,11 @@
                     <td><span class="badge bg-secondary">${row.idpel}</span></td>
                     <td><strong>${htmlNama(row.nama)}</strong></td>
                     <td class="text-center-cell">${row.tarif}</td>
-                    <td class="text-center-cell"><span class="badge bg-daya">${row.daya.toLocaleString()} VA</span></td>
+                    <td class="text-center-cell"><span class="badge bg-daya"${riwayatDayaTeks(row.dayaP) ? ` title="${escHtml(riwayatDayaTeks(row.dayaP))}" style="cursor:help;"` : ''}>${(row.daya || 0).toLocaleString()} VA</span>${ikonDaya(row.chRange)}</td>
                     ${ringHtml}
                     ${trendHtml}
-                    <td class="text-end ${momClass}" data-sort-value="${row.devMoM !== null ? row.devMoM : -999}">${momTxt}</td>
-                    <td class="text-end ${devDClass}" data-sort-value="${devD !== null ? devD : -999}">${devDTxt}</td>
+                    <td class="text-end ${momClass}" data-sort-value="${row.devMoM !== null ? row.devMoM : -999}">${momTxt}${ikonDaya(row.chMoM)}</td>
+                    <td class="text-end ${devDClass}" data-sort-value="${devD !== null ? devD : -999}">${devDTxt}${ikonDaya(perubahanDayaDinamis(row))}</td>
                     <td style="font-size:11px;">${htmlCatatan(row.notes)} <br><button onclick="bukaFormCatatan('${row.idpel}')" class="btn" style="background-color:#6f42c1; padding:2px 5px; font-size:10px;">📝 Update</button></td>
                 `;
                 tbody.appendChild(tr);
