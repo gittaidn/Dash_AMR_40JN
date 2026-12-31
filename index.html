@@ -1247,6 +1247,11 @@
                 : `Daya kemungkinan berubah ${fmt(ch.dari)} → ${fmt(ch.ke)} VA di periode yang dibandingkan (bulan pastinya tidak diketahui), deviasi mungkin kurang sebanding`;
             return ` <span title="${ket}" style="cursor:help;">${ch.pasti ? '⚡' : '⚡?'}</span>`;
         }
+        function teksDayaBerubah(ch) {
+            if (!ch) return '';
+            const f = v => (v || 0).toLocaleString('id-ID');
+            return `<span class="sub-daya-info">${f(ch.dari)} → ${f(ch.ke)}${ch.pasti ? '' : ' (?)'}</span>`;
+        }
         function riwayatDayaTeks(p) {
             if (!p.dy || p.dy.length < 2) return '';
             const nm = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -1421,7 +1426,7 @@
                     <td><span class="badge bg-secondary">${row.idpel}</span></td>
                     <td><strong>${htmlNama(row.nama)}</strong></td>
                     <td class="text-center-cell">${row.tarif}</td>
-                    <td class="text-center-cell"><span class="badge bg-daya"${riwayatDayaTeks(row.dayaP) ? ` title="${escHtml(riwayatDayaTeks(row.dayaP))}" style="cursor:help;"` : ''}>${(row.daya || 0).toLocaleString()} VA</span>${ikonDaya(row.chRange)}</td>
+                    <td class="text-center-cell"><span class="badge bg-daya"${riwayatDayaTeks(row.dayaP) ? ` title="${escHtml(riwayatDayaTeks(row.dayaP))}" style="cursor:help;"` : ''}>${(row.daya || 0).toLocaleString()} VA</span>${ikonDaya(row.chRange)}${teksDayaBerubah(row.chRange)}</td>
                     ${ringHtml}
                     ${trendHtml}
                     <td class="text-end ${momClass}" data-sort-value="${row.devMoM !== null ? row.devMoM : -999}">${momTxt}${ikonDaya(row.chMoM)}</td>
